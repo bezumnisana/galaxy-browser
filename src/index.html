@@ -1,30 +1,40 @@
 <!doctype html><html lang="ru"><head><meta charset="utf-8"><title>Galaxy</title><link rel="stylesheet" href="style.css"></head>
 <body>
-<div id="bg"><canvas id="cv"></canvas></div>
-<div id="bar" class="glass"><div id="tabs"></div><div id="nav"></div></div>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="g" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></symbol>
+<symbol id="y" viewBox="0 0 48 48"><circle cx="24" cy="24" r="24" fill="#fc3f1d"/><text x="24" y="34" font-size="30" font-weight="700" fill="#fff" text-anchor="middle" font-family="Arial">Я</text></symbol>
+<symbol id="d" viewBox="0 0 48 48"><circle cx="24" cy="24" r="24" fill="#de5833"/><circle cx="24" cy="26" r="14" fill="#fff"/><text x="24" y="33" font-size="20" font-weight="700" fill="#de5833" text-anchor="middle" font-family="Arial">D</text></symbol>
+</defs></svg>
+<div id="bg"><canvas id="sky"></canvas>
+  <div class="dw back"><canvas class="disk"></canvas></div><canvas id="core"></canvas><div class="dw front"><canvas class="disk"></canvas></div></div>
+<div id="bar" class="glass"><div id="tabs"></div><div id="nav"></div><div id="menu" class="glass" hidden></div></div>
 <main id="content">
-  <section id="home">
-    <h1>Galaxy</h1>
-    <div id="sb" class="glass"><input id="q" list="qs" placeholder="Поиск" autocomplete="off"><datalist id="qs"></datalist></div>
-    <div id="eng"></div>
-  </section>
+  <section id="home"><h1>Galaxy</h1>
+    <div id="sb" class="glass"><span id="se"></span><input id="q" list="qs" placeholder="Поиск" autocomplete="off"><datalist id="qs"></datalist></div>
+    <div id="eng"></div></section>
   <aside id="hist" class="glass panel" hidden><h3>История <span><button id="clr">Очистить</button> <button data-x>✕</button></span></h3><div id="hl"></div></aside>
-  <aside id="settings" class="glass panel" hidden>
-    <h3>Настройки <button data-x>✕</button></h3>
-    <label>Поиск по умолчанию <select data-k="engine"><option value="google">Google</option><option value="yandex">Яндекс</option><option value="ddg">DuckDuckGo</option></select></label>
-    <label>Фон <select data-k="bgMode"><option value="anim">Галактика (анимация)</option><option value="static">Галактика (статика)</option><option value="image">Своя картинка</option></select></label>
-    <label>Картинка (URL) <input type="text" data-k="bgUrl" placeholder="https://..."></label>
-    <label>или файл <input type="file" id="bgFile" accept="image/*"></label>
-    <label>Скорость <input type="range" min="5" max="100" data-k="speed"></label>
-    <label>Макс. FPS <input type="range" min="10" max="60" step="5" data-k="fps"></label>
-    <label>Прозрачность стекла <input type="range" min="0.02" max="0.4" step="0.01" data-k="glass"></label>
-    <label>Размытие стекла <input type="range" min="0" max="40" data-k="blur"></label>
-    <label>Акцент <input type="color" data-k="accent"></label>
-    <label>Панель <select data-k="pos"><option value="top">сверху</option><option value="bottom">снизу</option><option value="left">слева</option><option value="right">справа</option></select></label>
-    <label>Лёгкий режим (без стекла и тяжёлых эффектов) <input type="checkbox" data-k="lite"></label>
-    <h4>Кнопки</h4><div id="order"></div>
-    <h4>Тема</h4><button id="exp">Экспорт</button> <button id="imp">Импорт</button> <button id="reset">Сброс</button>
-    <textarea id="io" rows="3" placeholder="JSON темы"></textarea>
-  </aside>
+  <div id="settings" class="glass" hidden>
+    <nav><h3>Настройки</h3><button data-s="search">Поиск</button><button data-s="look">Внешний вид</button><button data-s="bar">Панель</button><button data-s="priv">Приватность</button><button data-x>Закрыть</button></nav>
+    <div id="sc">
+      <section data-sec="search"><h3>Поиск по умолчанию</h3><div id="eng2"></div>
+        <label>Подсказки из истории запросов <input type="checkbox" data-k="suggest"></label></section>
+      <section data-sec="look" hidden><h3>Внешний вид</h3>
+        <div id="pre"><button data-p="white">Белая дыра</button><button data-p="neon">Неон</button><button data-p="ice">Лёд</button><button data-p="gold">Золото</button></div>
+        <label>Фон <select data-k="bgMode"><option value="anim">Галактика (анимация)</option><option value="static">Галактика (статика)</option><option value="image">Своя картинка</option></select></label>
+        <label>Картинка (URL) <input type="text" data-k="bgUrl" placeholder="https://..."></label>
+        <label>или файл <input type="file" id="bgFile" accept="image/*"></label>
+        <label>Цвет диска <input type="color" data-k="diskColor"></label>
+        <label>Акцент <input type="color" data-k="accent"></label>
+        <label>Скорость вращения <input type="range" min="5" max="100" data-k="speed"></label>
+        <label>Прозрачность стекла <input type="range" min="0.02" max="0.4" step="0.01" data-k="glass"></label>
+        <label>Размытие стекла <input type="range" min="0" max="30" data-k="blur"></label>
+        <label>Лёгкий режим (без стекла и анимации) <input type="checkbox" data-k="lite"></label></section>
+      <section data-sec="bar" hidden><h3>Кнопки панели</h3><p>Порядок и видимость, как в Firefox.</p><div id="order"></div>
+        <h3>Тема</h3><button id="exp">Экспорт</button> <button id="imp">Импорт</button> <button id="reset">Сброс всего</button><textarea id="io" rows="3" placeholder="JSON темы"></textarea></section>
+      <section data-sec="priv" hidden><h3>Приватность</h3>
+        <label>Сохранять историю <input type="checkbox" data-k="saveHist"></label>
+        <button id="clr2">Очистить историю и запросы</button>
+        <p>Инкогнито-вкладка: меню ⋮ → «Инкогнито-вкладка». Она не сохраняет историю и куки.</p></section>
+    </div></div>
 </main>
 <script src="galaxy.js"></script><script src="app.js"></script></body></html>

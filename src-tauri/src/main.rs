@@ -21,13 +21,13 @@ fn set_rect(app: AppHandle, ui: State<Ui>, x: f64, y: f64, w: f64, h: f64) {
 }
 
 #[tauri::command]
-fn open_tab(app: AppHandle, ui: State<Ui>, id: String, url: String, cfg: String) -> Result<(), String> {
+fn open_tab(app: AppHandle, ui: State<Ui>, id: String, url: String, cfg: String, incog: bool) -> Result<(), String> {
     let win = app.get_webview_window("main").ok_or("no window")?;
     let r = *ui.0.lock().unwrap();
-let parsed: Url = url.parse::<Url>().map_err(|e| e.to_string())?;
+    let parsed: Url = url.parse::<Url>().map_err(|e| e.to_string())?;
     let (app2, id2) = (app.clone(), id.clone());
     let script = format!("window.__G={};{}{}", cfg, include_str!("../../src/galaxy.js"), include_str!("../../src/inject.js"));
-    let builder = WebviewBuilder::new(&id, WebviewUrl::External(parsed)).initialization_script(script).on_navigation(move |u| {
+    let builder = WebviewBuilder::new(&id, WebviewUrl::External(parsed)).initialization_script(script).incognito(incog).on_navigation(move |u| {
         let _ = app2.emit("nav", (id2.clone(), u.to_string()));
         true
     });

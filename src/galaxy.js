@@ -1,31 +1,20 @@
-function galaxy(cv, o) {
-  const x = cv.getContext('2d'), S = .5; let W, H, raf, last = 0;
-  const fit = () => { W = cv.width = innerWidth * S | 0; H = cv.height = innerHeight * S | 0; };
-  fit(); addEventListener('resize', fit);
-  const P = Array.from({ length: o.lite ? 260 : 850 }, () => ({ r: .07 + Math.pow(Math.random(), 1.7) * .5, a: Math.random() * 6.283 }));
-  const st = Array.from({ length: o.lite ? 60 : 170 }, () => [Math.random(), Math.random(), Math.random()]);
-  function draw(t) {
-    x.globalAlpha = 1; x.fillStyle = '#000'; x.fillRect(0, 0, W, H);
-    st.forEach(s => { x.globalAlpha = .25 + .75 * s[2]; x.fillStyle = '#fff'; x.fillRect(s[0] * W, s[1] * H, 1, 1); });
-    x.globalAlpha = 1;
-    const cx = W / 2, cy = H / 2, m = Math.min(W, H), bh = m * .075, c = Math.cos(-.22), sn = Math.sin(-.22);
-    const pass = front => P.forEach(p => {
-      const a = p.a + t * o.speed * 2e-6 / Math.pow(p.r, 1.5), s = Math.sin(a);
-      if ((s > 0) !== front) return;
-      const u = Math.cos(a) * p.r * m * 1.15, v = s * p.r * m * .3;
-      x.fillStyle = `hsl(${25 + (p.r - .07) * 520 | 0},100%,${90 - p.r * 100 | 0}%)`;
-      x.fillRect(cx + u * c - v * sn, cy + u * sn + v * c, p.r < .16 ? 2 : 1, p.r < .16 ? 2 : 1);
-    });
-    pass(false);
-    const g = x.createRadialGradient(cx, cy, bh * .9, cx, cy, bh * 2.4);
-    g.addColorStop(0, 'rgba(255,190,110,.55)'); g.addColorStop(1, 'rgba(0,0,0,0)');
-    x.fillStyle = g; x.beginPath(); x.arc(cx, cy, bh * 2.4, 0, 6.283); x.fill();
-    x.fillStyle = '#000'; x.strokeStyle = 'rgba(255,225,170,.9)'; x.lineWidth = 1.5;
-    x.beginPath(); x.arc(cx, cy, bh, 0, 6.283); x.fill(); x.stroke();
-    pass(true);
-  }
-  if (o.static) { draw(6e4); return () => removeEventListener('resize', fit); }
-  const loop = t => { raf = requestAnimationFrame(loop); if (document.hidden || t - last < 1000 / o.fps) return; last = t; draw(t); };
-  raf = requestAnimationFrame(loop);
-  return () => { cancelAnimationFrame(raf); removeEventListener('resize', fit); };
-}
+const GX = (() => {
+  const R = Math.random, rgb = h => { const n = parseInt(h.slice(1), 16); return `${n >> 16},${n >> 8 & 255},${n & 255}`; };
+  const sky = (c, W, H) => { c.width = W; c.height = H; const x = c.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, W, H); x.fillStyle = '#fff';
+    for (let i = 0; i < W * H / 5000; i++) { x.globalAlpha = .15 + R() * .85; x.beginPath(); x.arc(R() * W, R() * H, R() < .05 ? 1.3 : .6, 0, 6.283); x.fill(); } x.globalAlpha = 1; };
+  const disk = (c, S, col) => { c.width = c.height = S; const x = c.getContext('2d'), h = S / 2, k = rgb(col), g = x.createRadialGradient(h, h, 0, h, h, h);
+    [[0, 0], [.27, 0], [.32, .95], [.5, .45], [.8, .12], [1, 0]].forEach(([p, a]) => g.addColorStop(p, `rgba(${k},${a})`));
+    x.fillStyle = g; x.fillRect(0, 0, S, S); x.lineCap = 'round';
+    for (let i = 0; i < 320; i++) { const a = R() * 6.283; x.strokeStyle = `rgba(${k},${.06 + R() * .4})`; x.lineWidth = .5 + R() * 2.2;
+      x.beginPath(); x.arc(h, h, h * (.3 + R() * .68), a, a + .3 + R() * 1.6); x.stroke(); } };
+  const core = (c, S, col) => { c.width = c.height = S; const x = c.getContext('2d'), h = S / 2, k = rgb(col), g = x.createRadialGradient(h, h, h * .7, h, h, h);
+    g.addColorStop(0, `rgba(${k},.9)`); g.addColorStop(.3, `rgba(${k},.28)`); g.addColorStop(1, `rgba(${k},0)`);
+    x.fillStyle = g; x.beginPath(); x.arc(h, h, h, 0, 6.283); x.fill();
+    x.fillStyle = '#000'; x.shadowColor = col; x.shadowBlur = S * .04; x.strokeStyle = col; x.lineWidth = S * .012;
+    x.beginPath(); x.arc(h, h, h * .72, 0, 6.283); x.fill(); x.stroke(); };
+  const all = (c, W, H, col) => { sky(c, W, H); const x = c.getContext('2d'), m = Math.min(W, H) * .8, cx = W / 2, cy = H / 2,
+      d = document.createElement('canvas'), o = document.createElement('canvas'); disk(d, 600, col); core(o, 420, col);
+    const half = top => { x.save(); x.translate(cx, cy); x.rotate(-.17); x.scale(1, .31); x.beginPath(); x.rect(-m / 2, top ? -m / 2 : 0, m, m / 2); x.clip(); x.drawImage(d, -m / 2, -m / 2, m, m); x.restore(); };
+    half(true); x.drawImage(o, cx - m * .16, cy - m * .16, m * .32, m * .32); half(false); };
+  return { sky, disk, core, all };
+})();
