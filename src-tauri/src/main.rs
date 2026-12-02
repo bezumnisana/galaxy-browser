@@ -1,0 +1,66 @@
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+use std::sync::Mutex;
+use tauri::{AppHandle, Emitter, LogicalPosition, LogicalSize, Manager, State, Url, WebviewBuilder, WebviewUrl};
+
+// Область, куда помещаются вкладки: [x, y, w, h] в логических пикселях
+struct Ui(Mutex<[f64; 4]>);
+
+fn apply(app: &AppHandle, r: [f64; 4]) {
+    for (label, w) in app.webviews() {
+        if label != "main" {
+            let _ = w.set_position(LogicalPosition::new(r[0], r[1]));
+            let _ = w.set_size(LogicalSize::new(r[2], r[3]));
+        }
+    }
+}
+
+#[tauri::command]
+fn set_rect(app: AppHandle, ui: State<Ui>, x: f64, y: f64, w: f64, h: f64) {
+    *ui.0.lock().unwrap() = [x, y, w, h];
+    apply(&app, [x, y, w, h]);
+}
+
+#[tauri::command]
+fn open_tab(app: AppHandle, ui: State<Ui>, id: String, url: String, cfg: String) -> Result<(), String> {
+    let win = app.get_webview_window("main").ok_or("no window")?;
+    let r = *ui.0.lock().unwrap();
+    let parsed: Url = url.parse().map_err(|e: tauri::url::ParseError| e.to_string())?;
+    let (app2, id2) = (app.clone(), id.clone());
+    let script = format!("window.__G={};{}{}", cfg, include_str!("../../src/galaxy.js"), include_str!("../../src/inject.js"));
+    let builder = WebviewBuilder::new(&id, WebviewUrl::External(parsed)).initialization_script(script).on_navigation(move |u| {
+        let _ = app2.emit("nav", (id2.clone(), u.to_string()));
+        true
+    });
+    win.as_ref()
+        .window()
+        .add_child(builder, LogicalPosition::new(r[0], r[1]), LogicalSize::new(r[2], r[3]))
+        .map_err(|e| e.to_string())?;
+    Ok(())
+}
+
+// Показать одну вкладку, остальные скрыть. Пустой id = скрыть все (стартовая страница)
+#[tauri::command]
+fn show_tab(app: AppHandle, id: String) {
+    for (label, w) in app.webviews() {
+        if label == "main" { continue; }
+        let _ = if label == id { w.show() } else { w.hide() };
+    }
+}
+
+#[tauri::command]
+fn close_tab(app: AppHandle, id: String) {
+    if let Some(w) = app.get_webview(&id) { let _ = w.close(); }
+}
+
+#[tauri::command]
+fn tab_eval(app: AppHandle, id: String, js: String) {
+    if let Some(w) = app.get_webview(&id) { let _ = w.eval(&js); }
+}
+
+fn main() {
+    tauri::Builder::default()
+        .manage(Ui(Mutex::new([0.0, 80.0, 1200.0, 720.0])))
+        .invoke_handler(tauri::generate_handler![set_rect, open_tab, show_tab, close_tab, tab_eval])
+        .run(tauri::generate_context!())
+        .expect("error while running app");
+}

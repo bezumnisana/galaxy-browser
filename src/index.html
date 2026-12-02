@@ -1,0 +1,30 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><title>Galaxy</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<div id="bg"><canvas id="cv"></canvas></div>
+<div id="bar" class="glass"><div id="tabs"></div><div id="nav"></div></div>
+<main id="content">
+  <section id="home">
+    <h1>Galaxy</h1>
+    <div id="sb" class="glass"><input id="q" list="qs" placeholder="Поиск" autocomplete="off"><datalist id="qs"></datalist></div>
+    <div id="eng"></div>
+  </section>
+  <aside id="hist" class="glass panel" hidden><h3>История <span><button id="clr">Очистить</button> <button data-x>✕</button></span></h3><div id="hl"></div></aside>
+  <aside id="settings" class="glass panel" hidden>
+    <h3>Настройки <button data-x>✕</button></h3>
+    <label>Поиск по умолчанию <select data-k="engine"><option value="google">Google</option><option value="yandex">Яндекс</option><option value="ddg">DuckDuckGo</option></select></label>
+    <label>Фон <select data-k="bgMode"><option value="anim">Галактика (анимация)</option><option value="static">Галактика (статика)</option><option value="image">Своя картинка</option></select></label>
+    <label>Картинка (URL) <input type="text" data-k="bgUrl" placeholder="https://..."></label>
+    <label>или файл <input type="file" id="bgFile" accept="image/*"></label>
+    <label>Скорость <input type="range" min="5" max="100" data-k="speed"></label>
+    <label>Макс. FPS <input type="range" min="10" max="60" step="5" data-k="fps"></label>
+    <label>Прозрачность стекла <input type="range" min="0.02" max="0.4" step="0.01" data-k="glass"></label>
+    <label>Размытие стекла <input type="range" min="0" max="40" data-k="blur"></label>
+    <label>Акцент <input type="color" data-k="accent"></label>
+    <label>Панель <select data-k="pos"><option value="top">сверху</option><option value="bottom">снизу</option><option value="left">слева</option><option value="right">справа</option></select></label>
+    <label>Лёгкий режим (без стекла и тяжёлых эффектов) <input type="checkbox" data-k="lite"></label>
+    <h4>Кнопки</h4><div id="order"></div>
+    <h4>Тема</h4><button id="exp">Экспорт</button> <button id="imp">Импорт</button> <button id="reset">Сброс</button>
+    <textarea id="io" rows="3" placeholder="JSON темы"></textarea>
+  </aside>
+</main>
+<script src="galaxy.js"></script><script src="app.js"></script></body></html>

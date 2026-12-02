@@ -1,2 +1,2 @@
-# galaxy-browser-
-Galaxy Browser на ПК — анонимный браузер с открытым кодом, полностью кастомизированный и оптимизированный.
+# Galaxy
+Лёгкий стеклянный браузер на Tauri. Сборка: GitHub → Actions → Galaxy-Windows (artifact), или локально `cargo tauri icon app-icon.png && cargo tauri dev`.
