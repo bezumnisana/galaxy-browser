@@ -46,3 +46,21 @@ h1{font-size:clamp(44px,9vw,84px);font-weight:200;letter-spacing:.35em;padding-l
 label{display:flex;justify-content:space-between;align-items:center;gap:10px}#pre{display:flex;gap:6px;flex-wrap:wrap}
 #order>div{display:flex;gap:4px;align-items:center;margin:3px 0}#order b{flex:1;font-weight:400}
 textarea{width:100%;background:rgba(255,255,255,.1);color:inherit;border:0;border-radius:10px;padding:8px}
+
+/* v0.4: OLED-стекло, вкладки как в Firefox, компактная панель */
+:root{--tint:0,0,0;--text:#eef0fa;--rad:14px;--tabw:200px}
+body{color:var(--text)}
+.glass{background:rgba(var(--tint),var(--g))}
+#bar{padding:6px;gap:5px;margin:6px;border-radius:var(--rad)}
+#tabs{gap:2px}
+.tab{flex:0 1 var(--tabw);height:32px;padding:0 8px;background:transparent;border-radius:calc(var(--rad) - 4px);box-shadow:none;transition:background .15s}
+.tab:hover{background:rgba(255,255,255,.1)}
+.tab.on{background:rgba(255,255,255,.17);box-shadow:inset 0 1px 0 rgba(255,255,255,.22)}
+.tab.priv{box-shadow:inset 0 -2px 0 #b36bff}
+.tab button{opacity:0;width:20px;height:20px;border-radius:50%}.tab:hover button,.tab.on button{opacity:.7}
+#nav{gap:3px}#nav button{width:26px;height:26px;padding:0;font-size:11px;border-radius:8px;background:transparent}#nav button:hover{background:rgba(255,255,255,.18)}
+#nav #mb{font-size:17px;width:30px}
+#url{background:rgba(255,255,255,.1);height:28px;padding:0 14px}
+#menu{background:rgba(0,0,0,.8)}
+#home{position:fixed;inset:0;padding:0;gap:20px;pointer-events:none}#home>*{pointer-events:auto}
+#settings{background:rgba(0,0,0,.6)}

@@ -1,4 +1,5 @@
 (() => {
+  addEventListener('keydown', e => { if (e.key === 'F11') { e.preventDefault(); location.href = 'https://galaxy-fullscreen.invalid/'; } }, true);
   if (top !== window || !/(^|\.)(google\.[a-z.]+|yandex\.[a-z.]+|ya\.ru|duckduckgo\.com)$/.test(location.hostname)) return;
   const c = window.__G, R = '#rso>div,.g,[data-testid=result],article,li.serp-item,.serp-item';
   const go = () => {

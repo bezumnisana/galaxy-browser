@@ -15,19 +15,24 @@ fn apply(app: &AppHandle, r: [f64; 4]) {
 }
 
 #[tauri::command]
-fn set_rect(app: AppHandle, ui: State<Ui>, x: f64, y: f64, w: f64, h: f64) {
+async fn set_rect(app: AppHandle, ui: State<'_, Ui>, x: f64, y: f64, w: f64, h: f64) -> Result<(), String> {
     *ui.0.lock().unwrap() = [x, y, w, h];
     apply(&app, [x, y, w, h]);
+    Ok(())
 }
 
 #[tauri::command]
-fn open_tab(app: AppHandle, ui: State<Ui>, id: String, url: String, cfg: String, incog: bool) -> Result<(), String> {
+async fn open_tab(app: AppHandle, ui: State<'_, Ui>, id: String, url: String, cfg: String, incog: bool) -> Result<(), String> {
     let win = app.get_webview_window("main").ok_or("no window")?;
     let r = *ui.0.lock().unwrap();
     let parsed: Url = url.parse::<Url>().map_err(|e| e.to_string())?;
     let (app2, id2) = (app.clone(), id.clone());
     let script = format!("window.__G={};{}{}", cfg, include_str!("../../src/galaxy.js"), include_str!("../../src/inject.js"));
     let builder = WebviewBuilder::new(&id, WebviewUrl::External(parsed)).initialization_script(script).incognito(incog).on_navigation(move |u| {
+        if u.host_str() == Some("galaxy-fullscreen.invalid") {
+            if let Some(w) = app2.get_webview_window("main") { let f = w.is_fullscreen().unwrap_or(false); let _ = w.set_fullscreen(!f); }
+            return false;
+        }
         let _ = app2.emit("nav", (id2.clone(), u.to_string()));
         true
     });
@@ -40,7 +45,7 @@ fn open_tab(app: AppHandle, ui: State<Ui>, id: String, url: String, cfg: String,
 
 // Показать одну вкладку, остальные скрыть. Пустой id = скрыть все (стартовая страница)
 #[tauri::command]
-fn show_tab(app: AppHandle, id: String) {
+async fn show_tab(app: AppHandle, id: String) {
     for (label, w) in app.webviews() {
         if label == "main" { continue; }
         let _ = if label == id { w.show() } else { w.hide() };
@@ -48,19 +53,24 @@ fn show_tab(app: AppHandle, id: String) {
 }
 
 #[tauri::command]
-fn close_tab(app: AppHandle, id: String) {
+async fn close_tab(app: AppHandle, id: String) {
     if let Some(w) = app.get_webview(&id) { let _ = w.close(); }
 }
 
 #[tauri::command]
-fn tab_eval(app: AppHandle, id: String, js: String) {
+async fn tab_eval(app: AppHandle, id: String, js: String) {
     if let Some(w) = app.get_webview(&id) { let _ = w.eval(&js); }
+}
+
+#[tauri::command]
+async fn fullscreen(app: AppHandle) {
+    if let Some(w) = app.get_webview_window("main") { let f = w.is_fullscreen().unwrap_or(false); let _ = w.set_fullscreen(!f); }
 }
 
 fn main() {
     tauri::Builder::default()
         .manage(Ui(Mutex::new([0.0, 80.0, 1200.0, 720.0])))
-        .invoke_handler(tauri::generate_handler![set_rect, open_tab, show_tab, close_tab, tab_eval])
+        .invoke_handler(tauri::generate_handler![set_rect, open_tab, show_tab, close_tab, tab_eval, fullscreen])
         .run(tauri::generate_context!())
         .expect("error while running app");
 }

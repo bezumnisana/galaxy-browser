@@ -19,14 +19,18 @@
       <section data-sec="search"><h3>Поиск по умолчанию</h3><div id="eng2"></div>
         <label>Подсказки из истории запросов <input type="checkbox" data-k="suggest"></label></section>
       <section data-sec="look" hidden><h3>Внешний вид</h3>
-        <div id="pre"><button data-p="white">Белая дыра</button><button data-p="neon">Неон</button><button data-p="ice">Лёд</button><button data-p="gold">Золото</button></div>
+        <h4>Готовые темы</h4><div id="pre"><button data-p="white">OLED белая дыра</button><button data-p="glass">Светлое стекло</button><button data-p="neon">Неон</button><button data-p="ice">Лёд</button><button data-p="gold">Золото</button></div><h4>Мои темы</h4><div id="mine"></div><div><input type="text" id="mn" placeholder="Название"> <button id="ms">Сохранить текущую</button></div><h4>Свои цвета и размеры</h4>
         <label>Фон <select data-k="bgMode"><option value="anim">Галактика (анимация)</option><option value="static">Галактика (статика)</option><option value="image">Своя картинка</option></select></label>
         <label>Картинка (URL) <input type="text" data-k="bgUrl" placeholder="https://..."></label>
         <label>или файл <input type="file" id="bgFile" accept="image/*"></label>
         <label>Цвет диска <input type="color" data-k="diskColor"></label>
         <label>Акцент <input type="color" data-k="accent"></label>
+        <label>Цвет стекла <input type="color" data-k="tint"></label>
+        <label>Цвет текста <input type="color" data-k="text"></label>
+        <label>Скругление <input type="range" min="0" max="28" data-k="rad"></label>
+        <label>Ширина вкладок <input type="range" min="90" max="300" data-k="tabw"></label>
         <label>Скорость вращения <input type="range" min="5" max="100" data-k="speed"></label>
-        <label>Прозрачность стекла <input type="range" min="0.02" max="0.4" step="0.01" data-k="glass"></label>
+        <label>Прозрачность стекла <input type="range" min="0.02" max="0.85" step="0.01" data-k="glass"></label>
         <label>Размытие стекла <input type="range" min="0" max="30" data-k="blur"></label>
         <label>Лёгкий режим (без стекла и анимации) <input type="checkbox" data-k="lite"></label></section>
       <section data-sec="bar" hidden><h3>Кнопки панели</h3><p>Порядок и видимость, как в Firefox.</p><div id="order"></div>
