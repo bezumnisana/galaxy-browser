@@ -5,7 +5,7 @@ const ico = (k, s = 24) => `<svg width="${s}" height="${s}"><use href="#${ENG[k]
 const PRE = { white: { accent: '#cfd6ff', diskColor: '#ffffff', tint: '#000000', text: '#eef0fa', glass: .45 }, glass: { accent: '#ffffff', diskColor: '#ffffff', tint: '#ffffff', text: '#ffffff', glass: .12 },
   neon: { accent: '#ff4fd8', diskColor: '#ff7ae6', tint: '#14001a', text: '#ffe6fb', glass: .5 }, ice: { accent: '#5ec8ff', diskColor: '#9fe3ff', tint: '#00121a', text: '#e6f7ff', glass: .5 }, gold: { accent: '#ffb347', diskColor: '#ffd9a0', tint: '#1a1000', text: '#fff3e0', glass: .5 } };
 const DEF = { engine: 'google', bgMode: 'anim', bgUrl: '', diskColor: '#ffffff', speed: 30, glass: .45, blur: 14, accent: '#cfd6ff', tint: '#000000', text: '#eef0fa', rad: 14, tabw: 200, lite: false, saveHist: true, suggest: true,
-  order: ['back', 'forward', 'reload', 'home', 'full', 'url'], off: [] };
+  order: ['back', 'forward', 'reload', 'home', 'full', 'url', 'dl'], off: [] };
 let cfg = { ...DEF, ...J('cfg', {}) }, hist = J('hist', []), qs = J('qs', []);
 const save = () => { try { localStorage.cfg = JSON.stringify(cfg); } catch { alert('Файл слишком большой'); } };
 const keep = () => { localStorage.hist = JSON.stringify(hist); localStorage.qs = JSON.stringify(qs); };
@@ -27,7 +27,7 @@ async function load(t, v, eng) {
 async function activate(id) {
   active = id; const t = cur(); panel(null, true);
   await restore(); document.body.classList.toggle('page', !!(t && t.open));
-  $('#home').hidden = !!(t && t.open); renderTabs(); const u = $('#url'); if (u) u.value = t ? t.url : '';
+  $('#home').hidden = !!(t && t.open); renderTabs(); const u = $('#url'); if (u) u.value = t ? disp(t.url) : '';
 }
 function closeTab(id) {
   const t = tabs.find(x => x.id === id); if (t && t.open) inv('close_tab', { id });
@@ -38,7 +38,7 @@ function renderTabs() {
   const box = $('#tabs'); box.textContent = '';
   tabs.forEach(t => {
     const d = document.createElement('div'); d.className = 'tab' + (t.id === active ? ' on' : '') + (t.priv ? ' priv' : '');
-    let h = t.priv ? 'Инкогнито' : 'Galaxy'; try { if (t.url) h = new URL(t.url).hostname.replace(/^www\./, ''); } catch {}
+    let h = t.priv ? 'Инкогнито' : 'Galaxy'; try { if (t.url) h = new URL(t.url).hostname.replace(/^www\./, ''); } catch {} const qq = qOf(t.url); if (qq) h = qq;
     const i = document.createElement('i'); i.textContent = t.priv ? '◐' : h[0].toUpperCase();
     const s = document.createElement('span'); s.textContent = h;
     const x = document.createElement('button'); x.textContent = '✕'; x.style.cssText = 'padding:0 6px;background:none'; x.onclick = e => { e.stopPropagation(); closeTab(t.id); };
@@ -65,12 +65,13 @@ function renderEng() {
 const ev = js => { const t = cur(); if (t && t.open) inv('tab_eval', { id: t.id, js }); };
 const BTN = { back: ['◀', () => ev('history.back()')], forward: ['▶', () => ev('history.forward()')], reload: ['⟳', () => ev('location.reload()')],
   full: ['⛶', () => inv('fullscreen')],
+  dl: ['⬇', e => { e.stopPropagation(); toggleDl(); }],
   home: ['⌂', () => { const t = cur(); if (t && t.open) { inv('close_tab', { id: t.id }); t.open = false; t.url = ''; } activate(active); }] };
-const NAMES = { back: 'Назад', forward: 'Вперёд', reload: 'Обновить', home: 'Домой', full: 'Во весь экран', url: 'Адресная строка' };
+const NAMES = { back: 'Назад', forward: 'Вперёд', reload: 'Обновить', home: 'Домой', full: 'Во весь экран', dl: 'Загрузки', url: 'Адресная строка' };
 function renderBar() {
   const nav = $('#nav'); nav.textContent = '';
   cfg.order.filter(k => !cfg.off.includes(k)).forEach(k => {
-    if (k === 'url') { const i = document.createElement('input'); i.id = 'url'; i.type = 'text'; i.placeholder = 'Поиск или адрес'; i.value = cur() ? cur().url : '';
+    if (k === 'url') { const i = document.createElement('input'); i.id = 'url'; i.type = 'text'; i.placeholder = 'Поиск или адрес'; i.value = cur() ? disp(cur().url) : '';
       i.onkeydown = e => { if (e.key === 'Enter' && i.value.trim()) load(cur(), i.value.trim()); }; nav.append(i); }
     else { const b = document.createElement('button'); b.textContent = BTN[k][0]; b.onclick = BTN[k][1]; nav.append(b); }
   });
@@ -143,11 +144,11 @@ $('#ms').onclick = () => { const nm = $('#mn').value.trim(); if (!nm) return; mi
 
 T && T.event.listen('nav', e => {
   const [id, u] = e.payload, t = tabs.find(x => x.id === id);
-  if (t) { t.url = u; addHist(t, u); if (id === active) { const i = $('#url'); if (i) i.value = u; } renderTabs(); }
+  if (t) { t.url = u; addHist(t, u); if (id === active) { const i = $('#url'); if (i) i.value = disp(u); } renderTabs(); }
 });
 
 // ===== v0.5 =====
-const D2 = { font: 'Segoe UI', fontCustom: '', fps: 30, pause: true, pageBlur: false, resTint: '#000000', resAlpha: .55, clearExit: false, titleFont: 'Bahnschrift' };
+const D2 = { font: 'Segoe UI', fontCustom: '', fps: 30, pause: true, pageBlur: false, resTint: '#000000', resAlpha: .55, clearExit: false, titleFont: 'Comic Sans MS' };
 Object.assign(DEF, D2); cfg = { ...D2, ...cfg }; if (!cfg.order.includes('full')) cfg.order.splice(4, 0, 'full'); sync();
 let dls = J('dls', []), zoom = 1, kind = 'hist';
 function apply() {
@@ -204,14 +205,14 @@ document.addEventListener('keydown', e => { const k = e.key.toLowerCase(), c = e
   const m = c && k === 't' ? 'newtab' : c && e.shiftKey && k === 'p' ? 'priv' : c && k === 'w' ? 'close' : c && k === 'h' ? 'hist' : c && k === 'j' ? 'dl' : c && k === 'l' ? 'url' : null;
   if (m) { e.preventDefault(); CMD[m](); } });
 T && T.event.listen('cmd', e => CMD[e.payload] && CMD[e.payload]());
-T && T.event.listen('dl', e => { const [u, p, s] = e.payload, i = dls.findIndex(d => d.u === u && d.s === 'start');
-  if (s !== 'start' && i >= 0) dls[i] = { u, p: p || dls[i].p, s }; else dls.unshift({ u, p, s }); dls = dls.slice(0, 50); localStorage.dls = JSON.stringify(dls); if (!$('#hist').hidden) fillHist(); });
+T && T.event.listen('dl', e => { const [u, p, s, sz] = e.payload, i = dls.findIndex(d => d.u === u && d.s === 'start');
+  if (s !== 'start' && i >= 0) dls[i] = { u, p: p || dls[i].p, s, sz }; else dls.unshift({ u, p, s, sz }); dls = dls.slice(0, 50); localStorage.dls = JSON.stringify(dls); if (!$('#hist').hidden) fillHist(); });
 
 // ===== v0.7 =====
 const D3 = { startup: 'home', pageZoom: '1', sleep: '0', newTab: 'galaxy', homeUrl: '', https: true };
 Object.assign(DEF, D3); cfg = { ...D3, ...cfg }; hist = hist.filter(h => h.q); sync();
 function addHist() {}
-q.placeholder = 'Galaxy';
+q.placeholder = 'поиск';
 function fillHist() {
   const b = $('#hl'); b.textContent = ''; $('#st').textContent = kind === 'dl' ? 'Загрузки' : 'Журнал поиска'; $('#hf').hidden = kind === 'dl';
   if (kind === 'dl') { if (!dls.length) b.textContent = 'Загрузок пока нет'; dls.forEach(d => { const e = document.createElement('div'); e.textContent = (d.s === 'ok' ? '✓ ' : d.s === 'fail' ? '✕ ' : '… ') + (d.p || d.u).split(/[\\/]/).pop(); e.title = d.p; b.append(e); }); return; }
@@ -227,11 +228,32 @@ async function activate(id) {
   active = id; const t = cur(); if (t) t.last = Date.now();
   if (t && t.sleep && t.url) { t.sleep = false; await load(t, t.url); return; }
   panel(null, true); await restore(); document.body.classList.toggle('page', !!(t && t.open));
-  $('#home').hidden = !!(t && t.open); renderTabs(); const u = $('#url'); if (u) u.value = t ? t.url : '';
+  $('#home').hidden = !!(t && t.open); renderTabs(); const u = $('#url'); if (u) u.value = t ? disp(t.url) : '';
 }
 setInterval(() => { const m = +cfg.sleep; if (!m) return; tabs.forEach(t => { if (t.open && t.id !== active && Date.now() - (t.last || 0) > m * 60000) { inv('close_tab', { id: t.id }); t.open = false; t.sleep = true; } }); }, 30000);
 const saveSess = () => { localStorage.sess = JSON.stringify(tabs.filter(t => !t.priv && t.url).map(t => t.url)); };
 setInterval(saveSess, 5000); addEventListener('beforeunload', saveSess);
+// ===== v0.8 =====
+if (cfg.titleFont === 'Bahnschrift') cfg.titleFont = 'Comic Sans MS'; if (!cfg.order.includes('dl')) cfg.order.push('dl'); sync();
+function qOf(u) { try { const x = new URL(u); if (/(^|\.)(google\.[a-z.]+|yandex\.[a-z.]+|ya\.ru|duckduckgo\.com)$/.test(x.hostname)) return x.searchParams.get('q') || x.searchParams.get('text') || ''; } catch {} return ''; }
+function disp(u) { return qOf(u) || u; }
+const icoF = n => { const x = (n.split('.').pop() || '').toLowerCase(); return /zip|rar|7z|tar|gz/.test(x) ? '🗜️' : /exe|msi/.test(x) ? '⚙️' : x === 'pdf' ? '📕' : /jpe?g|png|gif|webp|svg/.test(x) ? '🖼️' : /mp4|mkv|avi|mov|webm/.test(x) ? '🎞️' : /mp3|wav|flac|ogg/.test(x) ? '🎵' : '📄'; };
+const fsz = b => { b = +b; if (!b) return ''; return b > 1048576 ? (b / 1048576).toFixed(1) + ' МБ' : Math.max(1, Math.round(b / 1024)) + ' КБ'; };
+function toggleDl(force) {
+  const m = $('#dlp'), open = force === undefined ? m.hidden : force; m.hidden = !open; $('#menu').hidden = true; if (!open) { restore(); return; }
+  m.textContent = '';
+  if (!dls.length) { const e = document.createElement('div'); e.className = 'dli'; e.textContent = 'Загрузок пока нет'; m.append(e); }
+  dls.slice(0, 5).forEach(d => {
+    const nm = (d.p || d.u).split(/[\\/]/).pop().split('?')[0] || 'файл', e = document.createElement('div'); e.className = 'dli';
+    e.innerHTML = '<span class="ic"></span><span class="tx"><b></b><small></small></span><button class="fo">📁</button>';
+    e.querySelector('.ic').textContent = icoF(nm); e.querySelector('b').textContent = nm;
+    e.querySelector('small').textContent = d.s === 'ok' ? 'Завершена — ' + fsz(d.sz) : d.s === 'fail' ? 'Ошибка загрузки' : 'Загрузка…';
+    e.querySelector('.fo').onclick = x => { x.stopPropagation(); if (d.p) inv('show_file', { path: d.p }); }; m.append(e);
+  });
+  const f = document.createElement('div'); f.className = 'dli all'; f.textContent = 'Показать все загрузки'; f.onclick = () => { m.hidden = true; side('dl'); }; m.append(f);
+  inv('show_tab', { id: '' });
+}
+document.addEventListener('click', () => { if (!$('#dlp').hidden) toggleDl(false); });
 renderMine(); apply();
 (async () => { const s = cfg.startup === 'restore' ? J('sess', []) : [];
   if (!s.length) { newTab(); return; }

@@ -30,8 +30,8 @@ async fn open_tab(app: AppHandle, ui: State<'_, Ui>, id: String, url: String, cf
     let script = format!("window.__G={};{}{}", cfg, include_str!("../../src/galaxy.js"), include_str!("../../src/inject.js"));
     let builder = WebviewBuilder::new(&id, WebviewUrl::External(parsed)).initialization_script(script).incognito(incog).on_download({ let a = app.clone(); move |_, ev| {
         match ev {
-            tauri::webview::DownloadEvent::Requested { url, destination } => { let _ = a.emit("dl", (url.to_string(), destination.to_string_lossy().to_string(), "start".to_string())); }
-            tauri::webview::DownloadEvent::Finished { url, path, success } => { let _ = a.emit("dl", (url.to_string(), path.map(|p| p.to_string_lossy().to_string()).unwrap_or_default(), if success { "ok".to_string() } else { "fail".to_string() })); }
+            tauri::webview::DownloadEvent::Requested { url, destination } => { let _ = a.emit("dl", (url.to_string(), destination.to_string_lossy().to_string(), "start".to_string(), String::new())); }
+            tauri::webview::DownloadEvent::Finished { url, path, success } => { let size = path.as_ref().and_then(|p| std::fs::metadata(p).ok()).map(|m| m.len().to_string()).unwrap_or_default(); let _ = a.emit("dl", (url.to_string(), path.map(|p| p.to_string_lossy().to_string()).unwrap_or_default(), if success { "ok".to_string() } else { "fail".to_string() }, size)); }
             _ => {}
         }
         true
@@ -75,10 +75,18 @@ async fn fullscreen(app: AppHandle) {
     if let Some(w) = app.get_window("main") { let f = w.is_fullscreen().unwrap_or(false); let _ = w.set_fullscreen(!f); }
 }
 
+#[tauri::command]
+async fn show_file(path: String) {
+    #[cfg(windows)]
+    { let _ = std::process::Command::new("explorer").arg(format!("/select,{}", path)).spawn(); }
+    #[cfg(not(windows))]
+    { let _ = path; }
+}
+
 fn main() {
     tauri::Builder::default()
         .manage(Ui(Mutex::new([0.0, 80.0, 1200.0, 720.0])))
-        .invoke_handler(tauri::generate_handler![set_rect, open_tab, show_tab, close_tab, tab_eval, fullscreen])
+        .invoke_handler(tauri::generate_handler![set_rect, open_tab, show_tab, close_tab, tab_eval, fullscreen, show_file])
         .run(tauri::generate_context!())
         .expect("error while running app");
 }

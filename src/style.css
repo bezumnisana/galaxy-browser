@@ -93,3 +93,19 @@ h1{grid-row:1;align-self:end;margin-bottom:34px;font-family:var(--tfont);font-we
 #q::placeholder{color:rgba(255,255,255,.85);letter-spacing:.4em}
 .page #bg{visibility:hidden}
 .page #bar{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(0,0,0,.92)}
+
+/* v0.8: центр главного экрана через margin:auto, Comic Sans, загрузки */
+#home{position:fixed;left:0;top:0;right:0;bottom:0;display:flex;pointer-events:none;z-index:1;padding:0}
+#hc{margin:auto;width:min(560px,86vw);position:relative;pointer-events:none}
+#hc>*{pointer-events:auto}
+#hc h1{position:absolute;left:-50vw;right:-50vw;bottom:100%;margin:0 0 30px;padding:0;text-align:center;transform:none;font-family:var(--tfont);font-weight:400;letter-spacing:.12em;white-space:nowrap;pointer-events:none}
+#hc #sb{position:static;transform:none;left:auto;top:auto;width:100%}
+#hc #eng{position:absolute;left:-50vw;right:-50vw;top:100%;margin-top:30px;display:flex;justify-content:center;pointer-events:none}
+#hc #eng button{pointer-events:auto}
+#q{font-family:var(--tfont);font-size:18px;letter-spacing:normal;text-indent:0;text-align:center}
+#q::placeholder{letter-spacing:normal;color:rgba(255,255,255,.7)}
+#dlp{position:absolute;right:6px;top:100%;margin-top:4px;width:430px;max-width:94vw;border-radius:20px;padding:8px;background:rgba(8,10,36,.92);z-index:6}
+.dli{display:flex;align-items:center;gap:14px;padding:11px 12px;border-radius:14px}
+.dli:hover{background:rgba(255,255,255,.1)}.dli .ic{font-size:32px}.dli .tx{flex:1;min-width:0}
+.dli b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dli small{opacity:.7}
+.dli .fo{font-size:16px;background:transparent}.dli.all{cursor:pointer;border-top:1px solid rgba(255,255,255,.14);border-radius:0 0 12px 12px;margin-top:4px}
