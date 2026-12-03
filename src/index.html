@@ -12,11 +12,19 @@
   <section id="home"><h1>Galaxy</h1>
     <div id="sb" class="glass"><span id="se"></span><input id="q" list="qs" placeholder="Поиск" autocomplete="off"><datalist id="qs"></datalist></div>
     <div id="eng"></div></section>
-  <aside id="hist" class="glass panel" hidden><h3>История <span><button id="clr">Очистить</button> <button data-x>✕</button></span></h3><div id="hl"></div></aside>
+  <aside id="hist" class="glass panel" hidden><h3><span id="st">Журнал</span><span><button id="clr">Очистить</button> <button data-x>✕</button></span></h3><div id="hf"><input type="text" id="hs" placeholder="Поиск в журнале"><select id="hr"><option value="0">За всё время</option><option value="3600000">За час</option><option value="86400000">За сутки</option><option value="604800000">За неделю</option></select></div><div id="hl"></div></aside>
   <div id="settings" class="glass" hidden>
-    <nav><h3>Настройки</h3><button data-s="search">Поиск</button><button data-s="look">Внешний вид</button><button data-s="bar">Панель</button><button data-s="priv">Приватность</button><button data-x>Закрыть</button></nav>
+    <nav><h3>Настройки</h3><button data-s="general">Общие</button><button data-s="search">Поиск</button><button data-s="look">Внешний вид</button><button data-s="bar">Панель</button><button data-s="priv">Приватность и защита</button><button data-x>Закрыть</button></nav>
     <div id="sc">
-      <section data-sec="search"><h3>Поиск по умолчанию</h3><div id="eng2"></div>
+      <section data-sec="general" hidden><h3>Общие</h3>
+        <label>Шрифт <select data-k="font"><option>Segoe UI Variable</option><option>Segoe UI</option><option>Arial</option><option>Verdana</option><option>Tahoma</option><option>Trebuchet MS</option><option>Georgia</option><option>Times New Roman</option><option>Consolas</option><option>Courier New</option><option>Comic Sans MS</option><option>Impact</option><option>Bahnschrift</option><option>Calibri</option></select></label>
+        <label>Свой шрифт (название) <input type="text" data-k="fontCustom" placeholder="Например: Bahnschrift"></label>
+        <label>или файл шрифта <input type="file" id="fontFile" accept=".ttf,.otf,.woff,.woff2"></label>
+        <h3>Производительность</h3>
+        <label>FPS анимации <select data-k="fps"><option>15</option><option>24</option><option>30</option><option>60</option></select></label>
+        <label>Останавливать анимацию под окнами и страницами <input type="checkbox" data-k="pause"></label>
+        <label>Лёгкий режим (без стекла и анимации) <input type="checkbox" data-k="lite"></label></section>
+      <section data-sec="search" hidden><h3>Поиск по умолчанию</h3><div id="eng2"></div>
         <label>Подсказки из истории запросов <input type="checkbox" data-k="suggest"></label></section>
       <section data-sec="look" hidden><h3>Внешний вид</h3>
         <h4>Готовые темы</h4><div id="pre"><button data-p="white">OLED белая дыра</button><button data-p="glass">Светлое стекло</button><button data-p="neon">Неон</button><button data-p="ice">Лёд</button><button data-p="gold">Золото</button></div><h4>Мои темы</h4><div id="mine"></div><div><input type="text" id="mn" placeholder="Название"> <button id="ms">Сохранить текущую</button></div><h4>Свои цвета и размеры</h4>
@@ -29,6 +37,9 @@
         <label>Цвет текста <input type="color" data-k="text"></label>
         <label>Скругление <input type="range" min="0" max="28" data-k="rad"></label>
         <label>Ширина вкладок <input type="range" min="90" max="300" data-k="tabw"></label>
+        <h4>Выдача поиска</h4><label>Цвет карточек <input type="color" data-k="resTint"></label>
+        <label>Прозрачность карточек <input type="range" min="0.05" max="0.95" step="0.01" data-k="resAlpha"></label>
+        <label>Размытие за карточками (тяжелее) <input type="checkbox" data-k="pageBlur"></label>
         <label>Скорость вращения <input type="range" min="5" max="100" data-k="speed"></label>
         <label>Прозрачность стекла <input type="range" min="0.02" max="0.85" step="0.01" data-k="glass"></label>
         <label>Размытие стекла <input type="range" min="0" max="30" data-k="blur"></label>
@@ -37,7 +48,8 @@
         <h3>Тема</h3><button id="exp">Экспорт</button> <button id="imp">Импорт</button> <button id="reset">Сброс всего</button><textarea id="io" rows="3" placeholder="JSON темы"></textarea></section>
       <section data-sec="priv" hidden><h3>Приватность</h3>
         <label>Сохранять историю <input type="checkbox" data-k="saveHist"></label>
-        <button id="clr2">Очистить историю и запросы</button>
+        <label>Очищать журнал при закрытии <input type="checkbox" data-k="clearExit"></label>
+        <label>Очистить журнал за <select id="cr"><option value="3600000">час</option><option value="86400000">сутки</option><option value="604800000">неделю</option><option value="0">всё время</option></select></label><button id="clr3">Очистить</button>
         <p>Инкогнито-вкладка: меню ⋮ → «Инкогнито-вкладка». Она не сохраняет историю и куки.</p></section>
     </div></div>
 </main>

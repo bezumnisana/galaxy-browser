@@ -1,14 +1,16 @@
 (() => {
-  addEventListener('keydown', e => { if (e.key === 'F11') { e.preventDefault(); location.href = 'https://galaxy-fullscreen.invalid/'; } }, true);
+  addEventListener('keydown', e => { const k = e.key.toLowerCase(), c = e.ctrlKey; const m = e.key === 'F11' ? 'fs' : c && k === 't' ? 'newtab' : c && e.shiftKey && k === 'p' ? 'priv' : c && k === 'w' ? 'close' : c && k === 'h' ? 'hist' : c && k === 'j' ? 'dl' : c && k === 'l' ? 'url' : null; if (m) { e.preventDefault(); location.href = 'https://galaxy-cmd.invalid/' + m; } }, true);
   if (top !== window || !/(^|\.)(google\.[a-z.]+|yandex\.[a-z.]+|ya\.ru|duckduckgo\.com)$/.test(location.hostname)) return;
+  const rgb = h => { const n = parseInt((h || '#000000').slice(1), 16); return [n >> 16, n >> 8 & 255, n & 255].join(); };
   const c = window.__G, R = '#rso>div,.g,[data-testid=result],article,li.serp-item,.serp-item';
   const go = () => {
     const s = document.createElement('style');
     s.textContent = `html,body,body div,body header,body main,body section,body form{background:transparent!important;color-scheme:dark}
 body :not(a){color:#eef0fa!important}a,a *{color:#b9c4ff!important}
 #gx{position:fixed;inset:0;width:100vw;height:100vh;z-index:-1}
-${R}{background:rgba(255,255,255,${c.lite ? .3 : c.glass})!important;${c.lite || !c.blur ? '' : `backdrop-filter:blur(${Math.min(c.blur, 10)}px);`}border:1px solid rgba(255,255,255,.16)!important;border-radius:16px!important;padding:10px 14px!important;margin-bottom:10px!important}
-input,textarea{background:rgba(255,255,255,.1)!important}`;
+${R}{background:rgba(${rgb(c.rt)},${c.ra == null ? .55 : c.ra})!important;${c.pb ? `backdrop-filter:blur(${Math.min(c.pb, 10)}px);` : ''}border:1px solid rgba(255,255,255,.16)!important;border-radius:16px!important;padding:10px 14px!important;margin-bottom:10px!important}
+input,textarea{background:rgba(255,255,255,.1)!important}
+[role=menu],[role=menu] *,[role=listbox],[role=listbox] *,[role=dialog],[role=dialog] *,[aria-modal=true],[aria-modal=true] *,g-popup,g-popup *,g-menu,g-menu *,.popup2,.popup2 *,.dropdown-menu,.dropdown-menu *,.sbdd_a,.sbdd_a *,.aajZCb,.aajZCb *{background:rgb(18,18,26)!important}`;
     document.head.append(s);
     const cv = document.createElement('canvas'); cv.id = 'gx'; document.body.prepend(cv);
     const draw = () => GX.all(cv, innerWidth, innerHeight, c.color); draw();

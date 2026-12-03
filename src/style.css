@@ -64,3 +64,20 @@ body{color:var(--text)}
 #menu{background:rgba(0,0,0,.8)}
 #home{position:fixed;inset:0;padding:0;gap:20px;pointer-events:none}#home>*{pointer-events:auto}
 #settings{background:rgba(0,0,0,.6)}
+
+/* v0.5 */
+body,textarea{font-family:var(--font)}
+#home{display:block}
+#sb{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+#q{text-align:center}
+h1{position:absolute;left:50%;bottom:calc(50% + 46px);transform:translateX(-50%);white-space:nowrap}
+#eng{position:absolute;left:50%;top:calc(50% + 46px);transform:translateX(-50%)}
+.glass{backdrop-filter:blur(var(--b));-webkit-backdrop-filter:blur(var(--b))}
+.disk{animation-timing-function:steps(var(--steps,600))}
+.busy .disk{animation-play-state:paused}.np.busy .disk,.np.page .disk{animation-play-state:running}
+#menu{width:290px;right:6px}#menu div{display:flex;justify-content:space-between;align-items:center;gap:14px}
+#menu i{font-style:normal;opacity:.55;font-size:12px}#menu hr{border:0;border-top:1px solid rgba(255,255,255,.14);margin:5px 4px}
+#menu .z b{cursor:pointer;padding:0 8px}
+#settings{background:rgba(0,0,0,.84);backdrop-filter:none;-webkit-backdrop-filter:none}
+.panel{background:rgba(0,0,0,.8);backdrop-filter:none;-webkit-backdrop-filter:none}
+#hf{display:flex;gap:6px}#hf input{flex:1}
