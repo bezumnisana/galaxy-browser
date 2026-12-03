@@ -11,15 +11,15 @@ const save = () => { try { localStorage.cfg = JSON.stringify(cfg); } catch { ale
 const keep = () => { localStorage.hist = JSON.stringify(hist); localStorage.qs = JSON.stringify(qs); };
 
 let tabs = [], active = null, n = 0; const cur = () => tabs.find(t => t.id === active);
-const norm = v => /^https?:\/\//.test(v) ? v : (!/\s/.test(v) && v.includes('.')) ? 'https://' + v : ENG[cfg.engine][1] + encodeURIComponent(v);
-const pageCfg = () => JSON.stringify({ glass: cfg.glass, blur: cfg.blur, lite: cfg.lite, color: cfg.diskColor, rt: cfg.resTint, ra: cfg.resAlpha, pb: cfg.pageBlur ? cfg.blur : 0 });
+const norm = v => /^https?:\/\//.test(v) ? (cfg.https ? v.replace(/^http:/, 'https:') : v) : (!/\s/.test(v) && v.includes('.')) ? 'https://' + v : ENG[cfg.engine][1] + encodeURIComponent(v);
+const pageCfg = () => JSON.stringify({ glass: cfg.glass, blur: cfg.blur, lite: cfg.lite, color: cfg.diskColor, rt: cfg.resTint, ra: cfg.resAlpha, pb: cfg.pageBlur ? cfg.blur : 0, z: +cfg.pageZoom || 1 });
 const restore = () => inv('show_tab', { id: cur() && cur().open ? active : '' });
 
 async function newTab(priv) { const t = { id: 't' + (++n), url: '', open: false, priv: !!priv }; tabs.push(t); await activate(t.id); }
 async function load(t, v, eng) {
   let url = norm(v);
   if (eng && !/^https?:\/\//.test(v)) url = ENG[eng][1] + encodeURIComponent(v);
-  if (!t.priv && cfg.saveHist && /\s|^[^.]+$/.test(v)) { qs = [v, ...qs.filter(x => x !== v)].slice(0, 50); keep(); fillQs(); }
+  if (!t.priv && cfg.saveHist && /\s|^[^.]+$/.test(v)) { qs = [v, ...qs.filter(x => x !== v)].slice(0, 50); hist = [{ q: v, t: Date.now() }, ...hist.filter(h => h.q !== v)].slice(0, 300); keep(); fillQs(); }
   if (!t.open) { try { await inv('open_tab', { id: t.id, url, cfg: pageCfg(), incog: t.priv }); t.open = true; } catch (er) { alert('Ошибка открытия вкладки: ' + er); return; } }
   else await inv('tab_eval', { id: t.id, js: `location.href=${JSON.stringify(url)}` });
   t.url = url; addHist(t, url); await activate(t.id);
@@ -180,7 +180,7 @@ const menuItems = () => [['Новая вкладка', 'Ctrl+T', () => newTab()]
   ['Журнал', 'Ctrl+H', () => side('hist')], ['Загрузки', 'Ctrl+J', () => side('dl')], null,
   ['Печать…', 'Ctrl+P', () => { ev('window.print()'); restore(); }],
   ['Найти на странице…', 'Ctrl+F', () => { const s = prompt('Найти на странице:'); if (s) ev('window.find(' + JSON.stringify(s) + ')'); restore(); }], ['zoom'], null,
-  ['На весь экран', 'F11', () => { inv('fullscreen'); restore(); }], ['Настройки', '', () => panel('settings')], ['Кастомизация панели', '', () => { panel('settings'); sec('look'); }]];
+  ['На весь экран', 'F11', () => { inv('fullscreen'); restore(); }], ['Настройки', '', () => panel('settings')]];
 function toggleMenu(force) {
   const m = $('#menu'), open = force === undefined ? m.hidden : force; m.hidden = !open; if (!open) { restore(); return; }
   m.textContent = '';
@@ -206,4 +206,33 @@ document.addEventListener('keydown', e => { const k = e.key.toLowerCase(), c = e
 T && T.event.listen('cmd', e => CMD[e.payload] && CMD[e.payload]());
 T && T.event.listen('dl', e => { const [u, p, s] = e.payload, i = dls.findIndex(d => d.u === u && d.s === 'start');
   if (s !== 'start' && i >= 0) dls[i] = { u, p: p || dls[i].p, s }; else dls.unshift({ u, p, s }); dls = dls.slice(0, 50); localStorage.dls = JSON.stringify(dls); if (!$('#hist').hidden) fillHist(); });
-renderMine(); apply(); newTab();
+
+// ===== v0.7 =====
+const D3 = { startup: 'home', pageZoom: '1', sleep: '0', newTab: 'galaxy', homeUrl: '', https: true };
+Object.assign(DEF, D3); cfg = { ...D3, ...cfg }; hist = hist.filter(h => h.q); sync();
+function addHist() {}
+q.placeholder = 'Galaxy';
+function fillHist() {
+  const b = $('#hl'); b.textContent = ''; $('#st').textContent = kind === 'dl' ? 'Загрузки' : 'Журнал поиска'; $('#hf').hidden = kind === 'dl';
+  if (kind === 'dl') { if (!dls.length) b.textContent = 'Загрузок пока нет'; dls.forEach(d => { const e = document.createElement('div'); e.textContent = (d.s === 'ok' ? '✓ ' : d.s === 'fail' ? '✕ ' : '… ') + (d.p || d.u).split(/[\\/]/).pop(); e.title = d.p; b.append(e); }); return; }
+  if (!hist.length) b.textContent = 'Журнал пуст';
+  const s = $('#hs').value.toLowerCase(), r = +$('#hr').value;
+  hist.filter(h => (!r || Date.now() - (h.t || 0) < r) && h.q.toLowerCase().includes(s)).slice(0, 200).forEach(h => { const d = document.createElement('div'); d.textContent = h.q; d.onclick = () => load(cur(), h.q); b.append(d); });
+}
+async function newTab(priv) {
+  const t = { id: 't' + (++n), url: '', open: false, priv: !!priv, last: Date.now() }; tabs.push(t);
+  if (cfg.newTab === 'url' && cfg.homeUrl && !priv) await load(t, cfg.homeUrl); else await activate(t.id);
+}
+async function activate(id) {
+  active = id; const t = cur(); if (t) t.last = Date.now();
+  if (t && t.sleep && t.url) { t.sleep = false; await load(t, t.url); return; }
+  panel(null, true); await restore(); document.body.classList.toggle('page', !!(t && t.open));
+  $('#home').hidden = !!(t && t.open); renderTabs(); const u = $('#url'); if (u) u.value = t ? t.url : '';
+}
+setInterval(() => { const m = +cfg.sleep; if (!m) return; tabs.forEach(t => { if (t.open && t.id !== active && Date.now() - (t.last || 0) > m * 60000) { inv('close_tab', { id: t.id }); t.open = false; t.sleep = true; } }); }, 30000);
+const saveSess = () => { localStorage.sess = JSON.stringify(tabs.filter(t => !t.priv && t.url).map(t => t.url)); };
+setInterval(saveSess, 5000); addEventListener('beforeunload', saveSess);
+renderMine(); apply();
+(async () => { const s = cfg.startup === 'restore' ? J('sess', []) : [];
+  if (!s.length) { newTab(); return; }
+  for (const u of s) { const t = { id: 't' + (++n), url: '', open: false, priv: false, last: Date.now() }; tabs.push(t); await load(t, u); } })();

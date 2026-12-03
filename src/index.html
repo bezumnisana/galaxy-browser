@@ -7,24 +7,30 @@
 </defs></svg>
 <div id="bg"><canvas id="sky"></canvas>
   <div class="dw back"><canvas class="disk"></canvas></div><canvas id="core"></canvas><div class="dw front"><canvas class="disk"></canvas></div></div>
-<div id="bar" class="glass"><div id="tabs"></div><div id="nav"></div><div id="menu" class="glass" hidden></div></div>
-<main id="content">
-  <section id="home"><h1>Galaxy</h1>
+<section id="home"><h1>Galaxy</h1>
     <div id="sb" class="glass"><span id="se"></span><input id="q" list="qs" placeholder="Galaxy" autocomplete="off"><datalist id="qs"></datalist></div>
     <div id="eng"></div></section>
+<div id="bar" class="glass"><div id="tabs"></div><div id="nav"></div><div id="menu" class="glass" hidden></div></div>
+<main id="content">
   <aside id="hist" class="glass panel" hidden><h3><span id="st">Журнал</span><span><button id="clr">Очистить</button> <button data-x>✕</button></span></h3><div id="hf"><input type="text" id="hs" placeholder="Поиск в журнале"><select id="hr"><option value="0">За всё время</option><option value="3600000">За час</option><option value="86400000">За сутки</option><option value="604800000">За неделю</option></select></div><div id="hl"></div></aside>
   <div id="settings" class="glass" hidden>
-    <nav><h3>Настройки</h3><button data-s="general">Общие</button><button data-s="search">Поиск</button><button data-s="look">Внешний вид</button><button data-s="bar">Панель</button><button data-s="priv">Приватность и защита</button><button data-x>Закрыть</button></nav>
+    <nav><h3>Настройки</h3><button data-s="general">Общие</button><button data-s="home">Главная</button><button data-s="search">Поиск</button><button data-s="look">Внешний вид</button><button data-s="bar">Панель</button><button data-s="priv">Приватность и защита</button><button data-x>Закрыть</button><small style="margin-top:auto;opacity:.5">Galaxy v0.7</small></nav>
     <div id="sc">
       <section data-sec="general" hidden><h3>Общие</h3>
+        <label>При запуске <select data-k="startup"><option value="home">Открыть Galaxy</option><option value="restore">Восстановить прошлую сессию</option></select></label>
+        <label>Масштаб страниц <select data-k="pageZoom"><option>0.8</option><option>0.9</option><option>1</option><option>1.1</option><option>1.25</option><option>1.5</option></select></label>
         <label>Шрифт <select data-k="font"><option>Segoe UI Variable</option><option>Segoe UI</option><option>Arial</option><option>Verdana</option><option>Tahoma</option><option>Trebuchet MS</option><option>Georgia</option><option>Times New Roman</option><option>Consolas</option><option>Courier New</option><option>Comic Sans MS</option><option>Impact</option><option>Bahnschrift</option><option>Calibri</option></select></label>
         <label>Свой шрифт (название) <input type="text" data-k="fontCustom" placeholder="Например: Bahnschrift"></label>
         <label>или файл шрифта <input type="file" id="fontFile" accept=".ttf,.otf,.woff,.woff2"></label>
-        <label>Шрифт «Galaxy» на главном экране <select data-k="titleFont"><option>Bahnschrift</option><option>Segoe UI Light</option><option>Georgia</option><option>Palatino Linotype</option><option>Trebuchet MS</option><option>Century Gothic</option><option>Impact</option><option>Consolas</option><option>Comic Sans MS</option></select></label>
         <h3>Производительность</h3>
+        <label>Усыплять неактивные вкладки <select data-k="sleep"><option value="0">никогда</option><option value="3">через 3 мин</option><option value="10">через 10 мин</option><option value="30">через 30 мин</option></select></label>
         <label>FPS анимации <select data-k="fps"><option>15</option><option>24</option><option>30</option><option>60</option></select></label>
         <label>Останавливать анимацию под окнами и страницами <input type="checkbox" data-k="pause"></label>
         <label>Лёгкий режим (без стекла и анимации) <input type="checkbox" data-k="lite"></label></section>
+      <section data-sec="home" hidden><h3>Главная</h3>
+        <label>Новая вкладка <select data-k="newTab"><option value="galaxy">Главный экран Galaxy</option><option value="url">Свой адрес</option></select></label>
+        <label>Свой адрес <input type="text" data-k="homeUrl" placeholder="https://..."></label>
+        <label>Шрифт «Galaxy» на главном экране <select data-k="titleFont"><option>Bahnschrift</option><option>Segoe UI Light</option><option>Georgia</option><option>Palatino Linotype</option><option>Trebuchet MS</option><option>Century Gothic</option><option>Impact</option><option>Consolas</option><option>Comic Sans MS</option></select></label></section>
       <section data-sec="search" hidden><h3>Поиск по умолчанию</h3><div id="eng2"></div>
         <label>Подсказки из истории запросов <input type="checkbox" data-k="suggest"></label></section>
       <section data-sec="look" hidden><h3>Внешний вид</h3>
@@ -48,7 +54,8 @@
       <section data-sec="bar" hidden><h3>Кнопки панели</h3><p>Порядок и видимость, как в Firefox.</p><div id="order"></div>
         <h3>Тема</h3><button id="exp">Экспорт</button> <button id="imp">Импорт</button> <button id="reset">Сброс всего</button><textarea id="io" rows="3" placeholder="JSON темы"></textarea></section>
       <section data-sec="priv" hidden><h3>Приватность</h3>
-        <label>Сохранять историю <input type="checkbox" data-k="saveHist"></label>
+        <label>Сохранять журнал поиска <input type="checkbox" data-k="saveHist"></label>
+        <label>Только HTTPS (http → https) <input type="checkbox" data-k="https"></label>
         <label>Очищать журнал при закрытии <input type="checkbox" data-k="clearExit"></label>
         <label>Очистить журнал за <select id="cr"><option value="3600000">час</option><option value="86400000">сутки</option><option value="604800000">неделю</option><option value="0">всё время</option></select></label><button id="clr3">Очистить</button>
         <p>Инкогнито-вкладка: меню ⋮ → «Инкогнито-вкладка». Она не сохраняет историю и куки.</p></section>

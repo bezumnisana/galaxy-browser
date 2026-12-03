@@ -1,5 +1,6 @@
 (() => {
   addEventListener('keydown', e => { const k = e.key.toLowerCase(), c = e.ctrlKey; const m = e.key === 'F11' ? 'fs' : c && k === 't' ? 'newtab' : c && e.shiftKey && k === 'p' ? 'priv' : c && k === 'w' ? 'close' : c && k === 'h' ? 'hist' : c && k === 'j' ? 'dl' : c && k === 'l' ? 'url' : null; if (m) { e.preventDefault(); location.href = 'https://galaxy-cmd.invalid/' + m; } }, true);
+  if (top === window && window.__G && window.__G.z > 0 && window.__G.z !== 1) addEventListener('DOMContentLoaded', () => { document.documentElement.style.zoom = window.__G.z; });
   if (top !== window || !/(^|\.)(google\.[a-z.]+|yandex\.[a-z.]+|ya\.ru|duckduckgo\.com)$/.test(location.hostname)) return;
   const rgb = h => { const n = parseInt((h || '#000000').slice(1), 16); return [n >> 16, n >> 8 & 255, n & 255].join(); };
   const c = window.__G, R = '#rso>div,.g,[data-testid=result],article,li.serp-item,.serp-item';
