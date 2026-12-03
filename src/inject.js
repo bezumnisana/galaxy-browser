@@ -7,13 +7,13 @@
     const s = document.createElement('style');
     s.textContent = `html,body,body div,body header,body main,body section,body form{background:transparent!important;color-scheme:dark}
 body :not(a){color:#eef0fa!important}a,a *{color:#b9c4ff!important}
-#gx{position:fixed;inset:0;width:100vw;height:100vh;z-index:-1}
+#gx{position:fixed;inset:0;width:100vw;height:100vh;z-index:-1;will-change:transform;transform:translateZ(0)}
 ${R}{background:rgba(${rgb(c.rt)},${c.ra == null ? .55 : c.ra})!important;${c.pb ? `backdrop-filter:blur(${Math.min(c.pb, 10)}px);` : ''}border:1px solid rgba(255,255,255,.16)!important;border-radius:16px!important;padding:10px 14px!important;margin-bottom:10px!important}
 input,textarea{background:rgba(255,255,255,.1)!important}
 [role=menu],[role=menu] *,[role=listbox],[role=listbox] *,[role=dialog],[role=dialog] *,[aria-modal=true],[aria-modal=true] *,g-popup,g-popup *,g-menu,g-menu *,.popup2,.popup2 *,.dropdown-menu,.dropdown-menu *,.sbdd_a,.sbdd_a *,.aajZCb,.aajZCb *{background:rgb(18,18,26)!important}`;
     document.head.append(s);
     const cv = document.createElement('canvas'); cv.id = 'gx'; document.body.prepend(cv);
-    const draw = () => GX.all(cv, innerWidth, innerHeight, c.color); draw();
+    const draw = () => GX.all(cv, innerWidth >> 1, innerHeight >> 1, c.color); draw();
     let t; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(draw, 250); });
   };
   document.readyState === 'loading' ? addEventListener('DOMContentLoaded', go) : go();

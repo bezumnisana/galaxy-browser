@@ -147,7 +147,7 @@ T && T.event.listen('nav', e => {
 });
 
 // ===== v0.5 =====
-const D2 = { font: 'Segoe UI', fontCustom: '', fps: 30, pause: true, pageBlur: false, resTint: '#000000', resAlpha: .55, clearExit: false };
+const D2 = { font: 'Segoe UI', fontCustom: '', fps: 30, pause: true, pageBlur: false, resTint: '#000000', resAlpha: .55, clearExit: false, titleFont: 'Bahnschrift' };
 Object.assign(DEF, D2); cfg = { ...D2, ...cfg }; if (!cfg.order.includes('full')) cfg.order.splice(4, 0, 'full'); sync();
 let dls = J('dls', []), zoom = 1, kind = 'hist';
 function apply() {
@@ -155,6 +155,7 @@ function apply() {
   r.setProperty('--g', cfg.lite ? .32 : cfg.glass); r.setProperty('--b', cfg.lite ? '0px' : cfg.blur + 'px'); r.setProperty('--accent', cfg.accent);
   r.setProperty('--tint', rg(cfg.tint)); r.setProperty('--text', cfg.text); r.setProperty('--rad', cfg.rad + 'px'); r.setProperty('--tabw', cfg.tabw + 'px');
   r.setProperty('--font', `${cfg.fontCustom ? '"' + cfg.fontCustom + '",' : ''}"${cfg.font}",system-ui,sans-serif`);
+  r.setProperty('--tfont', `"${cfg.titleFont}","Segoe UI Light",sans-serif`);
   r.setProperty('--steps', Math.max(8, Math.round(600 / cfg.speed * (+cfg.fps || 30)))); document.body.classList.toggle('np', !cfg.pause);
   renderBar(); renderBg(); renderEng(); renderOrder(); fillQs(); setTimeout(sendRect, 30);
 }

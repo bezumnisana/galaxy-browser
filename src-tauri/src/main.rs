@@ -23,7 +23,7 @@ async fn set_rect(app: AppHandle, ui: State<'_, Ui>, x: f64, y: f64, w: f64, h: 
 
 #[tauri::command]
 async fn open_tab(app: AppHandle, ui: State<'_, Ui>, id: String, url: String, cfg: String, incog: bool) -> Result<(), String> {
-    let win = app.get_webview_window("main").ok_or("no window")?;
+    let win = app.get_window("main").ok_or("no window")?;
     let r = *ui.0.lock().unwrap();
     let parsed: Url = url.parse::<Url>().map_err(|e| e.to_string())?;
     let (app2, id2) = (app.clone(), id.clone());
@@ -39,14 +39,13 @@ async fn open_tab(app: AppHandle, ui: State<'_, Ui>, id: String, url: String, cf
         if u.host_str() == Some("galaxy-cmd.invalid") {
             let c = u.path().trim_matches('/').to_string();
             if c != "fs" { let _ = app2.emit("cmd", c); return false; }
-            if let Some(w) = app2.get_webview_window("main") { let f = w.is_fullscreen().unwrap_or(false); let _ = w.set_fullscreen(!f); }
+            if let Some(w) = app2.get_window("main") { let f = w.is_fullscreen().unwrap_or(false); let _ = w.set_fullscreen(!f); }
             return false;
         }
         let _ = app2.emit("nav", (id2.clone(), u.to_string()));
         true
     });
-    win.as_ref()
-        .window()
+    win
         .add_child(builder, LogicalPosition::new(r[0], r[1]), LogicalSize::new(r[2], r[3]))
         .map_err(|e| e.to_string())?;
     Ok(())
@@ -73,7 +72,7 @@ async fn tab_eval(app: AppHandle, id: String, js: String) {
 
 #[tauri::command]
 async fn fullscreen(app: AppHandle) {
-    if let Some(w) = app.get_webview_window("main") { let f = w.is_fullscreen().unwrap_or(false); let _ = w.set_fullscreen(!f); }
+    if let Some(w) = app.get_window("main") { let f = w.is_fullscreen().unwrap_or(false); let _ = w.set_fullscreen(!f); }
 }
 
 fn main() {
