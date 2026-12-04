@@ -15,7 +15,6 @@ const norm = v => /^https?:\/\//.test(v) ? (cfg.https ? v.replace(/^http:/, 'htt
 const pageCfg = () => JSON.stringify({ glass: cfg.glass, blur: cfg.blur, lite: cfg.lite, color: cfg.diskColor, rt: cfg.resTint, ra: cfg.resAlpha, pb: cfg.pageBlur ? cfg.blur : 0, z: +cfg.pageZoom || 1 });
 const restore = () => inv('show_tab', { id: cur() && cur().open ? active : '' });
 
-async function newTab(priv) { const t = { id: 't' + (++n), url: '', open: false, priv: !!priv }; tabs.push(t); await activate(t.id); }
 async function load(t, v, eng) {
   let url = norm(v);
   if (eng && !/^https?:\/\//.test(v)) url = ENG[eng][1] + encodeURIComponent(v);
@@ -23,11 +22,6 @@ async function load(t, v, eng) {
   if (!t.open) { try { await inv('open_tab', { id: t.id, url, cfg: pageCfg(), incog: t.priv }); t.open = true; } catch (er) { alert('Ошибка открытия вкладки: ' + er); return; } }
   else await inv('tab_eval', { id: t.id, js: `location.href=${JSON.stringify(url)}` });
   t.url = url; addHist(t, url); await activate(t.id);
-}
-async function activate(id) {
-  active = id; const t = cur(); panel(null, true);
-  await restore(); document.body.classList.toggle('page', !!(t && t.open));
-  $('#home').hidden = !!(t && t.open); renderTabs(); const u = $('#url'); if (u) u.value = t ? disp(t.url) : '';
 }
 function closeTab(id) {
   const t = tabs.find(x => x.id === id); if (t && t.open) inv('close_tab', { id });
@@ -42,26 +36,17 @@ function renderTabs() {
     const i = document.createElement('i'); i.textContent = t.priv ? '◐' : h[0].toUpperCase();
     const s = document.createElement('span'); s.textContent = h;
     const x = document.createElement('button'); x.textContent = '✕'; x.style.cssText = 'padding:0 6px;background:none'; x.onclick = e => { e.stopPropagation(); closeTab(t.id); };
-    d.onclick = () => activate(t.id); d.append(i, s, x); box.append(d);
+    d.onclick = () => activate(t.id); d.oncontextmenu = e => { e.preventDefault(); tabCtx(e, t); }; d.append(i, s, x); box.append(d);
   });
   const p = document.createElement('button'); p.textContent = '+'; p.onclick = () => newTab(); box.append(p);
 }
 
-function addHist(t, u) { if (t.priv || !cfg.saveHist || (hist[0] && hist[0].u === u)) return; hist.unshift({ u }); hist = hist.slice(0, 300); keep(); if (!$('#hist').hidden) fillHist(); }
-function fillHist() { const b = $('#hl'); b.textContent = ''; hist.forEach(h => { const d = document.createElement('div'); d.textContent = h.u.replace(/^https?:\/\//, ''); d.onclick = () => load(cur(), h.u); b.append(d); }); }
 function fillQs() { $('#qs').textContent = ''; if (!cfg.suggest) return; qs.forEach(q => { const o = document.createElement('option'); o.value = q; $('#qs').append(o); }); }
 const clear = () => { hist = []; qs = []; keep(); fillHist(); fillQs(); };
 $('#clr').onclick = clear;
 
 const q = $('#q');
 q.onkeydown = e => { if (e.key === 'Enter' && q.value.trim()) { load(cur(), q.value.trim()); q.value = ''; } };
-function renderEng() {
-  $('#se').innerHTML = ico(cfg.engine, 20);
-  [$('#eng'), $('#eng2')].forEach((b, bi) => { b.textContent = '';
-    Object.keys(ENG).forEach(k => { const e = document.createElement('button'); e.innerHTML = ico(k, 28); e.title = k; e.className = k === cfg.engine ? 'on' : '';
-      e.onclick = () => { if (bi === 0 && q.value.trim()) { load(cur(), q.value.trim(), k); q.value = ''; } else { cfg.engine = k; save(); apply(); } }; b.append(e); }); });
-}
-
 const ev = js => { const t = cur(); if (t && t.open) inv('tab_eval', { id: t.id, js }); };
 const BTN = { back: ['◀', () => ev('history.back()')], forward: ['▶', () => ev('history.forward()')], reload: ['⟳', () => ev('location.reload()')],
   full: ['⛶', () => inv('fullscreen')],
@@ -78,37 +63,13 @@ function renderBar() {
   const m = document.createElement('button'); m.id = 'mb'; m.textContent = '⋮'; m.onclick = e => { e.stopPropagation(); toggleMenu(); }; nav.append(m);
 }
 const MENU = [['Новая вкладка', () => newTab()], ['Инкогнито-вкладка', () => newTab(true)], ['История', () => panel('hist')], ['Настройки', () => panel('settings')], ['На весь экран (F11)', () => { inv('fullscreen'); restore(); }], ['Кастомизация', () => { panel('settings'); sec('look'); }]];
-function toggleMenu(force) {
-  const m = $('#menu'), open = force === undefined ? m.hidden : force; m.hidden = !open;
-  if (open) { m.textContent = ''; MENU.forEach(([l, f]) => { const d = document.createElement('div'); d.textContent = l; d.onclick = () => { m.hidden = true; f(); }; m.append(d); }); inv('show_tab', { id: '' }); } else restore();
-}
 document.addEventListener('click', () => { if (!$('#menu').hidden) toggleMenu(false); });
-function panel(name, silent) {
-  $('#menu').hidden = true; $('#hist').hidden = name !== 'hist'; if (name === 'hist') fillHist(); $('#settings').hidden = name !== 'settings';
-  if (!silent) { inv('show_tab', { id: name ? '' : (cur() && cur().open ? active : '') }); if (name === 'settings') sec('search'); }
-}
-function sec(s) { $$('[data-sec]').forEach(e => e.hidden = e.dataset.sec !== s); $$('[data-s]').forEach(b => b.classList.toggle('on', b.dataset.s === s)); }
 $$('[data-x]').forEach(b => b.onclick = () => panel(null)); $$('[data-s]').forEach(b => b.onclick = () => sec(b.dataset.s));
 $$('[data-p]').forEach(b => b.onclick = () => { Object.assign(cfg, PRE[b.dataset.p]); save(); sync(); apply(); });
 
-function renderBg() {
-  const b = $('#bg'), img = cfg.bgMode === 'image' && cfg.bgUrl;
-  b.dataset.mode = img ? 'image' : 'gx'; b.style.backgroundImage = img ? `url("${cfg.bgUrl}")` : '';
-  document.documentElement.style.setProperty('--dur', (600 / cfg.speed).toFixed(1) + 's');
-  document.body.classList.toggle('still', cfg.bgMode === 'static'); document.body.classList.toggle('lite', cfg.lite);
-  if (img) return; const dk = $$('.disk'); GX.sky($('#sky'), innerWidth, innerHeight);
-  GX.disk(dk[0], 700, cfg.diskColor); dk[1].width = dk[1].height = 700; dk[1].getContext('2d').drawImage(dk[0], 0, 0); GX.core($('#core'), 500, cfg.diskColor);
-}
 let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => cfg.bgMode !== 'image' && GX.sky($('#sky'), innerWidth, innerHeight), 250); });
 document.addEventListener('visibilitychange', () => document.body.classList.toggle('hid', document.hidden));
 
-function apply() {
-  const r = document.documentElement.style;
-  r.setProperty('--g', cfg.lite ? .32 : cfg.glass); r.setProperty('--b', cfg.lite ? '0px' : cfg.blur + 'px'); r.setProperty('--accent', cfg.accent);
-  const rg = h => { const n = parseInt(h.slice(1), 16); return `${n >> 16},${n >> 8 & 255},${n & 255}`; };
-  r.setProperty('--tint', rg(cfg.tint)); r.setProperty('--text', cfg.text); r.setProperty('--rad', cfg.rad + 'px'); r.setProperty('--tabw', cfg.tabw + 'px');
-  renderBar(); renderBg(); renderEng(); renderOrder(); fillQs(); setTimeout(sendRect, 30);
-}
 function sendRect() { const b = $('#content').getBoundingClientRect(); inv('set_rect', { x: b.left, y: b.top, w: b.width, h: b.height }); }
 new ResizeObserver(sendRect).observe($('#content'));
 const sync = () => $$('[data-k]').forEach(el => el.sync());
@@ -151,28 +112,7 @@ T && T.event.listen('nav', e => {
 const D2 = { font: 'Segoe UI', fontCustom: '', fps: 30, pause: true, pageBlur: false, resTint: '#000000', resAlpha: .55, clearExit: false, titleFont: 'Comic Sans MS' };
 Object.assign(DEF, D2); cfg = { ...D2, ...cfg }; if (!cfg.order.includes('full')) cfg.order.splice(4, 0, 'full'); sync();
 let dls = J('dls', []), zoom = 1, kind = 'hist';
-function apply() {
-  const r = document.documentElement.style, rg = h => { const n = parseInt(h.slice(1), 16); return `${n >> 16},${n >> 8 & 255},${n & 255}`; };
-  r.setProperty('--g', cfg.lite ? .32 : cfg.glass); r.setProperty('--b', cfg.lite ? '0px' : cfg.blur + 'px'); r.setProperty('--accent', cfg.accent);
-  r.setProperty('--tint', rg(cfg.tint)); r.setProperty('--text', cfg.text); r.setProperty('--rad', cfg.rad + 'px'); r.setProperty('--tabw', cfg.tabw + 'px');
-  r.setProperty('--font', `${cfg.fontCustom ? '"' + cfg.fontCustom + '",' : ''}"${cfg.font}",system-ui,sans-serif`);
-  r.setProperty('--tfont', `"${cfg.titleFont}","Segoe UI Light",sans-serif`);
-  r.setProperty('--steps', Math.max(8, Math.round(600 / cfg.speed * (+cfg.fps || 30)))); document.body.classList.toggle('np', !cfg.pause);
-  renderBar(); renderBg(); renderEng(); renderOrder(); fillQs(); setTimeout(sendRect, 30);
-}
-function panel(name, silent) {
-  $('#menu').hidden = true; $('#hist').hidden = name !== 'hist'; $('#settings').hidden = name !== 'settings'; if (name === 'hist') fillHist();
-  document.body.classList.toggle('busy', !!name);
-  if (!silent) { inv('show_tab', { id: name ? '' : (cur() && cur().open ? active : '') }); if (name === 'settings') sec('general'); }
-}
 const side = k => { kind = k; panel('hist'); };
-function addHist(t, u) { if (t.priv || !cfg.saveHist || (hist[0] && hist[0].u === u)) return; hist.unshift({ u, t: Date.now() }); hist = hist.slice(0, 300); keep(); if (!$('#hist').hidden) fillHist(); }
-function fillHist() {
-  const b = $('#hl'); b.textContent = ''; $('#st').textContent = kind === 'dl' ? 'Загрузки' : 'Журнал'; $('#hf').hidden = kind === 'dl';
-  if (kind === 'dl') { if (!dls.length) b.textContent = 'Загрузок пока нет'; dls.forEach(d => { const e = document.createElement('div'); e.textContent = (d.s === 'ok' ? '✓ ' : d.s === 'fail' ? '✕ ' : '… ') + (d.p || d.u).split(/[\\/]/).pop(); e.title = d.p; b.append(e); }); return; }
-  const s = $('#hs').value.toLowerCase(), r = +$('#hr').value;
-  hist.filter(h => (!r || Date.now() - (h.t || 0) < r) && h.u.toLowerCase().includes(s)).slice(0, 200).forEach(h => { const d = document.createElement('div'); d.textContent = h.u.replace(/^https?:\/\//, ''); d.onclick = () => load(cur(), h.u); b.append(d); });
-}
 $('#hs').oninput = $('#hr').onchange = fillHist;
 $('#clr').onclick = () => { if (kind === 'dl') { dls = []; localStorage.dls = '[]'; } else clear(); fillHist(); };
 $('#clr3').onclick = () => { const r = +$('#cr').value; if (!r) clear(); else { hist = hist.filter(h => Date.now() - (h.t || 0) > r); keep(); } fillHist(); };
@@ -206,7 +146,7 @@ document.addEventListener('keydown', e => { const k = e.key.toLowerCase(), c = e
   if (m) { e.preventDefault(); CMD[m](); } });
 T && T.event.listen('cmd', e => CMD[e.payload] && CMD[e.payload]());
 T && T.event.listen('dl', e => { const [u, p, s, sz] = e.payload, i = dls.findIndex(d => d.u === u && d.s === 'start');
-  if (s !== 'start' && i >= 0) dls[i] = { u, p: p || dls[i].p, s, sz }; else dls.unshift({ u, p, s, sz }); dls = dls.slice(0, 50); localStorage.dls = JSON.stringify(dls); if (!$('#hist').hidden) fillHist(); });
+  if (s !== 'start' && i >= 0) dls[i] = { u, p: p || dls[i].p, s, sz }; else dls.unshift({ u, p, s, sz }); dls = dls.slice(0, 50); localStorage.dls = JSON.stringify(dls); if (!$('#hist').hidden) fillHist(); if (s === 'start' && cfg.dlPopup) toggleDl(true); });
 
 // ===== v0.7 =====
 const D3 = { startup: 'home', pageZoom: '1', sleep: '0', newTab: 'galaxy', homeUrl: '', https: true };
@@ -232,7 +172,7 @@ async function activate(id) {
 }
 setInterval(() => { const m = +cfg.sleep; if (!m) return; tabs.forEach(t => { if (t.open && t.id !== active && Date.now() - (t.last || 0) > m * 60000) { inv('close_tab', { id: t.id }); t.open = false; t.sleep = true; } }); }, 30000);
 const saveSess = () => { localStorage.sess = JSON.stringify(tabs.filter(t => !t.priv && t.url).map(t => t.url)); };
-setInterval(saveSess, 5000); addEventListener('beforeunload', saveSess);
+setInterval(saveSess, 15000); addEventListener('beforeunload', saveSess);
 // ===== v0.8 =====
 if (cfg.titleFont === 'Bahnschrift') cfg.titleFont = 'Comic Sans MS'; if (!cfg.order.includes('dl')) cfg.order.push('dl'); sync();
 function qOf(u) { try { const x = new URL(u); if (/(^|\.)(google\.[a-z.]+|yandex\.[a-z.]+|ya\.ru|duckduckgo\.com)$/.test(x.hostname)) return x.searchParams.get('q') || x.searchParams.get('text') || ''; } catch {} return ''; }
@@ -260,7 +200,7 @@ function panel(name, silent) {
   $('#menu').hidden = true; $('#dlp').hidden = true; $('#hist').hidden = name !== 'hist'; $('#settings').hidden = name !== 'settings'; if (name === 'hist') fillHist();
   document.body.classList.toggle('busy', !!name); document.body.classList.toggle('page', op && !name); $('#home').hidden = op && !name;
   if (!name) document.body.classList.remove('peek');
-  if (!silent) { inv('show_tab', { id: name ? '' : (op ? active : '') }); if (name === 'settings') sec('general'); }
+  if (!silent) { inv('show_tab', { id: name ? '' : (op ? active : '') }); if (name === 'settings') sec('start'); }
 }
 const pk = e => { if (e.target.matches && e.target.matches('input[type=range],input[type=color]')) document.body.classList.toggle('peek', e.type === 'focusin'); };
 $('#settings').addEventListener('focusin', pk); $('#settings').addEventListener('focusout', pk);
@@ -270,6 +210,69 @@ const MONN = ['января', 'февраля', 'марта', 'апреля', '�
 function tick() { const d = new Date(); $('#tm').textContent = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
   $('#dt').textContent = DAYN[d.getDay()] + ', ' + d.getDate() + ' ' + MONN[d.getMonth()]; }
 tick(); setInterval(tick, 5000);
+// ===== beta 3.0 =====
+Object.assign(DEF, { pins: ['', '', ''], dlPopup: false, fs: '14', reduce: false });
+cfg = { pins: ['', '', ''], dlPopup: false, fs: '14', reduce: false, ...cfg }; if (!Array.isArray(cfg.pins)) cfg.pins = ['', '', '']; sync();
+function renderEng() {
+  $('#se').innerHTML = ico(cfg.engine, 20); const b = $('#eng2'); b.textContent = '';
+  Object.keys(ENG).forEach(k => { const e = document.createElement('button'); e.innerHTML = ico(k, 28); e.title = k; e.className = k === cfg.engine ? 'on' : ''; e.onclick = () => { cfg.engine = k; save(); apply('engine'); }; b.append(e); });
+}
+const host = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return u; } };
+function renderPins() {
+  const b = $('#pins'); b.textContent = '';
+  cfg.pins.forEach((u, i) => {
+    const d = document.createElement('div'); d.className = 'pin' + (u ? '' : ' empty'); d.innerHTML = '<i></i><span></span>';
+    d.querySelector('i').textContent = u ? host(u)[0].toUpperCase() : '+'; d.querySelector('span').textContent = u ? host(u) : 'пусто';
+    d.onclick = () => { if (u) load(cur(), u); };
+    d.oncontextmenu = e => { e.preventDefault(); ctx(e, u ? [['Открепить', () => { cfg.pins[i] = ''; save(); renderPins(); }]] : [['Закрепить: ПКМ по вкладке', () => {}]]); };
+    b.append(d);
+  });
+}
+function ctx(e, items) {
+  const m = $('#ctx'); m.textContent = '';
+  items.forEach(([l, f]) => { const d = document.createElement('div'); d.textContent = l; d.onclick = () => { m.hidden = true; f(); restore(); }; m.append(d); });
+  m.style.left = Math.min(e.clientX, innerWidth - 250) + 'px'; m.style.top = e.clientY + 'px'; m.hidden = false; inv('show_tab', { id: '' });
+}
+function tabCtx(e, t) {
+  const it = []; if (t.url) [0, 1, 2].forEach(i => it.push(['Закрепить на главной, ячейка ' + (i + 1) + (cfg.pins[i] ? ' (заменить)' : ''), () => { cfg.pins[i] = t.url; save(); renderPins(); }]));
+  it.push(['Новая вкладка', () => newTab()], ['Закрыть вкладку', () => closeTab(t.id)]); ctx(e, it);
+}
+document.addEventListener('click', () => { const m = $('#ctx'); if (!m.hidden) { m.hidden = true; restore(); } });
+document.addEventListener('contextmenu', e => { if (!e.target.closest('input,textarea')) e.preventDefault(); });
+$('#clrpins').onclick = () => { cfg.pins = ['', '', '']; save(); renderPins(); };
+$('#dlshow').onclick = () => side('dl');
+$('#dlclear').onclick = () => { dls = []; localStorage.dls = '[]'; };
+let curSec = 'start';
+function sec(s) { curSec = s; $$('[data-sec]').forEach(e => e.hidden = e.dataset.sec !== s); $$('[data-s]').forEach(b => b.classList.toggle('on', b.dataset.s === s)); $('#ss').value = ''; $('#sc').scrollTop = 0; }
+$('#ss').oninput = () => { const v = $('#ss').value.trim().toLowerCase(); if (!v) { sec(curSec); return; } $$('[data-sec]').forEach(e => e.hidden = !e.textContent.toLowerCase().includes(v)); };
+function renderBg(redraw) {
+  const b = $('#bg'), img = cfg.bgMode === 'image' && cfg.bgUrl;
+  document.documentElement.style.setProperty('--dur', (600 / cfg.speed).toFixed(1) + 's');
+  document.body.classList.toggle('still', cfg.bgMode === 'static' || cfg.reduce); document.body.classList.toggle('lite', cfg.lite);
+  if (!redraw) return;
+  b.dataset.mode = img ? 'image' : 'gx'; b.style.backgroundImage = img ? `url("${cfg.bgUrl}")` : ''; if (img) return;
+  const dk = $$('.disk'); GX.sky($('#sky'), innerWidth, innerHeight); GX.disk(dk[0], 700, cfg.diskColor);
+  dk[1].width = dk[1].height = 700; dk[1].getContext('2d').drawImage(dk[0], 0, 0); GX.core($('#core'), 500, cfg.diskColor);
+}
+let pend = 0; const keys = new Set();
+function apply(k) {
+  keys.add(k || '*'); if (pend) return;
+  pend = requestAnimationFrame(() => { pend = 0; const all = keys.has('*'), has = (...a) => all || a.some(x => keys.has(x)); keys.clear(); run(all, has); });
+}
+function run(all, has) {
+  const r = document.documentElement.style, b = document.body.classList, rg = h => { const n = parseInt(h.slice(1), 16); return `${n >> 16},${n >> 8 & 255},${n & 255}`; };
+  r.setProperty('--g', cfg.lite ? .32 : cfg.glass); r.setProperty('--b', cfg.lite ? '0px' : cfg.blur + 'px'); r.setProperty('--accent', cfg.accent);
+  r.setProperty('--tint', rg(cfg.tint)); r.setProperty('--text', cfg.text); r.setProperty('--rad', cfg.rad + 'px'); r.setProperty('--tabw', cfg.tabw + 'px'); r.setProperty('--fs', cfg.fs + 'px');
+  r.setProperty('--font', `${cfg.fontCustom ? '"' + cfg.fontCustom + '",' : ''}"${cfg.font}",system-ui,sans-serif`);
+  r.setProperty('--tfont', `"${cfg.titleFont}","Segoe UI Light",sans-serif`);
+  r.setProperty('--steps', Math.max(8, Math.round(600 / cfg.speed * (+cfg.fps || 30)))); b.toggle('np', !cfg.pause); b.toggle('rm', !!cfg.reduce);
+  if (has('order', 'off')) { renderBar(); renderOrder(); }
+  if (has('bgMode', 'bgUrl', 'diskColor')) renderBg(true); else if (has('speed', 'lite', 'reduce')) renderBg(false);
+  if (has('engine')) renderEng(); if (has('suggest')) fillQs(); if (all) renderPins();
+  if (has('tabw', 'order', 'off', 'fs', 'rad')) setTimeout(sendRect, 30);
+}
+let st; $$('[data-k]').forEach(el => { const k = el.dataset.k, chk = el.type === 'checkbox';
+  el.onchange = el.oninput = () => { cfg[k] = chk ? el.checked : el.type === 'range' ? +el.value : el.value; clearTimeout(st); st = setTimeout(save, 250); apply(k); }; });
 renderMine(); apply();
 (async () => { const s = cfg.startup === 'restore' ? J('sess', []) : [];
   if (!s.length) { newTab(); return; }
