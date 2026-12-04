@@ -254,6 +254,16 @@ function toggleDl(force) {
   inv('show_tab', { id: '' });
 }
 document.addEventListener('click', () => { if (!$('#dlp').hidden) toggleDl(false); });
+// ===== v0.9 =====
+function panel(name, silent) {
+  const op = !!(cur() && cur().open);
+  $('#menu').hidden = true; $('#dlp').hidden = true; $('#hist').hidden = name !== 'hist'; $('#settings').hidden = name !== 'settings'; if (name === 'hist') fillHist();
+  document.body.classList.toggle('busy', !!name); document.body.classList.toggle('page', op && !name); $('#home').hidden = op && !name;
+  if (!name) document.body.classList.remove('peek');
+  if (!silent) { inv('show_tab', { id: name ? '' : (op ? active : '') }); if (name === 'settings') sec('general'); }
+}
+const pk = e => { if (e.target.matches && e.target.matches('input[type=range],input[type=color]')) document.body.classList.toggle('peek', e.type === 'focusin'); };
+$('#settings').addEventListener('focusin', pk); $('#settings').addEventListener('focusout', pk);
 renderMine(); apply();
 (async () => { const s = cfg.startup === 'restore' ? J('sess', []) : [];
   if (!s.length) { newTab(); return; }

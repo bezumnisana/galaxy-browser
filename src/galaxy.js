@@ -3,14 +3,14 @@ const GX = (() => {
   const sky = (c, W, H) => { c.width = W; c.height = H; const x = c.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, W, H); x.fillStyle = '#fff';
     for (let i = 0; i < W * H / 5000; i++) { x.globalAlpha = .15 + R() * .85; x.beginPath(); x.arc(R() * W, R() * H, R() < .05 ? 1.3 : .6, 0, 6.283); x.fill(); } x.globalAlpha = 1; };
   const disk = (c, S, col) => { c.width = c.height = S; const x = c.getContext('2d'), h = S / 2, k = rgb(col), g = x.createRadialGradient(h, h, 0, h, h, h);
-    [[0, 0], [.27, 0], [.32, .95], [.5, .45], [.8, .12], [1, 0]].forEach(([p, a]) => g.addColorStop(p, `rgba(${k},${a})`));
+    [[0, 0], [.27, 0], [.32, .7], [.5, .3], [.8, .08], [1, 0]].forEach(([p, a]) => g.addColorStop(p, `rgba(${k},${a})`));
     x.fillStyle = g; x.fillRect(0, 0, S, S); x.lineCap = 'round';
-    for (let i = 0; i < 320; i++) { const a = R() * 6.283; x.strokeStyle = `rgba(${k},${.06 + R() * .4})`; x.lineWidth = .5 + R() * 2.2;
+    for (let i = 0; i < 320; i++) { const a = R() * 6.283; x.strokeStyle = `rgba(${k},${.04 + R() * .26})`; x.lineWidth = .5 + R() * 2.2;
       x.beginPath(); x.arc(h, h, h * (.3 + R() * .68), a, a + .3 + R() * 1.6); x.stroke(); } };
   const core = (c, S, col) => { c.width = c.height = S; const x = c.getContext('2d'), h = S / 2, k = rgb(col), g = x.createRadialGradient(h, h, h * .7, h, h, h);
-    g.addColorStop(0, `rgba(${k},.9)`); g.addColorStop(.3, `rgba(${k},.28)`); g.addColorStop(1, `rgba(${k},0)`);
+    g.addColorStop(0, `rgba(${k},.5)`); g.addColorStop(.3, `rgba(${k},.12)`); g.addColorStop(1, `rgba(${k},0)`);
     x.fillStyle = g; x.beginPath(); x.arc(h, h, h, 0, 6.283); x.fill();
-    x.fillStyle = '#000'; x.shadowColor = col; x.shadowBlur = S * .04; x.strokeStyle = col; x.lineWidth = S * .012;
+    x.fillStyle = '#000'; x.shadowColor = col; x.shadowBlur = S * .012; x.strokeStyle = col; x.lineWidth = S * .012;
     x.beginPath(); x.arc(h, h, h * .72, 0, 6.283); x.fill(); x.stroke(); };
   const all = (c, W, H, col) => { sky(c, W, H); const x = c.getContext('2d'), m = Math.min(W, H) * .8, cx = W / 2, cy = H / 2,
       d = document.createElement('canvas'), o = document.createElement('canvas'); disk(d, 600, col); core(o, 420, col);
