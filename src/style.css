@@ -108,3 +108,13 @@ body.peek .disk{animation-play-state:running}body.still.peek .disk{animation-pla
 #tm{font-size:clamp(52px,9vw,104px);line-height:1;letter-spacing:.02em;text-shadow:0 2px 14px rgba(0,0,0,.6)}
 #dt{font-size:16px;opacity:.7;margin-top:8px}
 #ver{position:fixed;right:16px;bottom:12px;opacity:.4;font:13px var(--tfont);letter-spacing:.04em;pointer-events:none}
+
+/* beta 2.8: главный экран внутри #bg (там же, где центрируется чёрная дыра), часы поменьше */
+#content{pointer-events:none}#content>*{pointer-events:auto}
+#home{position:absolute;inset:0;display:block;pointer-events:none;z-index:auto}
+#hc{position:absolute;left:50%;top:50%;width:560px;max-width:calc(100% - 40px);transform:translate(-50%,-50%);pointer-events:none}
+#clk{left:50%;right:auto;transform:translateX(-50%);width:max-content;bottom:100%;margin-bottom:22px}
+#tm{font-size:clamp(34px,4.6vw,60px)}
+#dt{font-size:14px;margin-top:6px}
+#eng{left:50%;right:auto;transform:translateX(-50%);width:max-content}
+#ver{position:absolute;right:16px;bottom:12px}
