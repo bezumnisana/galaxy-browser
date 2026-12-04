@@ -18,7 +18,9 @@ body :not(a){color:#eef0fa!important}a,a *{color:#b9c4ff!important}
 #gx{position:fixed;inset:0;width:100vw;height:100vh;z-index:-1;will-change:transform;transform:translateZ(0)}
 ${R}{background:rgba(${rgb(c.rt)},${c.ra == null ? .55 : c.ra})!important;${c.pb ? `backdrop-filter:blur(${Math.min(c.pb, 10)}px);` : ''}border:1px solid rgba(255,255,255,.16)!important;border-radius:16px!important;padding:10px 14px!important;margin-bottom:10px!important}
 input,textarea{background:rgba(255,255,255,.1)!important}
-[role=menu],[role=menu] *,[role=listbox],[role=listbox] *,[role=dialog],[role=dialog] *,[aria-modal=true],[aria-modal=true] *,g-popup,g-popup *,g-menu,g-menu *,.popup2,.popup2 *,.dropdown-menu,.dropdown-menu *,.sbdd_a,.sbdd_a *,.aajZCb,.aajZCb *{background:rgb(18,18,26)!important}`;
+[role=menu],[role=menu] *,[role=listbox],[role=listbox] *,[role=dialog],[role=dialog] *,[aria-modal=true],[aria-modal=true] *,g-popup,g-popup *,g-menu,g-menu *,.popup2,.popup2 *,.dropdown-menu,.dropdown-menu *,.sbdd_a,.sbdd_a *,.aajZCb,.aajZCb *,.acp-wrap,.acp-wrap *,.search__autocomplete,.search__autocomplete *,.mini-suggest__popup,.mini-suggest__popup *{background:#15183d!important}
+[role=listbox],.acp-wrap,.search__autocomplete,.sbdd_a,.aajZCb,.mini-suggest__popup{border-radius:16px!important;overflow:hidden;border:1px solid rgba(160,150,255,.28)!important;box-shadow:0 14px 34px rgba(0,0,0,.5)!important}
+[role=option]:hover,[role=option][aria-selected=true],.acp:hover,.acp.is-selected{background:#262a62!important}`;
     document.head.append(s);
     const cv = document.createElement('canvas'); cv.id = 'gx'; document.body.prepend(cv);
     const draw = () => GX.all(cv, innerWidth >> 1, innerHeight >> 1, c.color); draw();
