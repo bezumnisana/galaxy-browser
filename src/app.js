@@ -264,6 +264,12 @@ function panel(name, silent) {
 }
 const pk = e => { if (e.target.matches && e.target.matches('input[type=range],input[type=color]')) document.body.classList.toggle('peek', e.type === 'focusin'); };
 $('#settings').addEventListener('focusin', pk); $('#settings').addEventListener('focusout', pk);
+// ===== beta 2.7: часы =====
+const DAYN = ['воскресенье', 'понедельник', 'вторник', 'среда', 'четверг', 'пятница', 'суббота'];
+const MONN = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+function tick() { const d = new Date(); $('#tm').textContent = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+  $('#dt').textContent = DAYN[d.getDay()] + ', ' + d.getDate() + ' ' + MONN[d.getMonth()]; }
+tick(); setInterval(tick, 5000);
 renderMine(); apply();
 (async () => { const s = cfg.startup === 'restore' ? J('sess', []) : [];
   if (!s.length) { newTab(); return; }
