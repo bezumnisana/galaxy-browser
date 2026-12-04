@@ -2,6 +2,11 @@ const T = window.__TAURI__, inv = (c, a) => (T ? T.core.invoke(c, a) : Promise.r
 const J = (k, d) => { try { return JSON.parse(localStorage[k]); } catch { return d; } };
 const ENG = { yandex: ['y', 'https://yandex.ru/search/?text='], google: ['g', 'https://www.google.com/search?q='], ddg: ['d', 'https://duckduckgo.com/?kae=d&q='] };
 const ico = (k, s = 24) => `<svg width="${s}" height="${s}"><use href="#${ENG[k][0]}"/></svg>`;
+const sv = (d, f) => `<svg viewBox="0 0 24 24" width="17" height="17" fill="${f ? 'currentColor' : 'none'}" stroke="${f ? 'none' : 'currentColor'}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const IC = { back: sv('<path d="M19 12H5M12 5l-7 7 7 7"/>'), forward: sv('<path d="M5 12h14M12 5l7 7-7 7"/>'), reload: sv('<path d="M21 12a9 9 0 1 1-3-6.7M21 4v5h-5"/>'),
+  home: sv('<path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/>'), full: sv('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>'), dl: sv('<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>'),
+  x: sv('<path d="M6 6l12 12M18 6L6 18"/>'), plus: sv('<path d="M12 5v14M5 12h14"/>'), folder: sv('<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>'),
+  menu: sv('<circle cx="12" cy="5" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="12" cy="19" r="1.9"/>', 1) };
 const PRE = { white: { accent: '#cfd6ff', diskColor: '#ffffff', tint: '#000000', text: '#eef0fa', glass: .45 }, glass: { accent: '#ffffff', diskColor: '#ffffff', tint: '#ffffff', text: '#ffffff', glass: .12 },
   neon: { accent: '#ff4fd8', diskColor: '#ff7ae6', tint: '#14001a', text: '#ffe6fb', glass: .5 }, ice: { accent: '#5ec8ff', diskColor: '#9fe3ff', tint: '#00121a', text: '#e6f7ff', glass: .5 }, gold: { accent: '#ffb347', diskColor: '#ffd9a0', tint: '#1a1000', text: '#fff3e0', glass: .5 } };
 const DEF = { engine: 'google', bgMode: 'anim', bgUrl: '', diskColor: '#ffffff', speed: 30, glass: .45, blur: 14, accent: '#cfd6ff', tint: '#000000', text: '#eef0fa', rad: 14, tabw: 200, lite: false, saveHist: true, suggest: true,
@@ -12,7 +17,7 @@ const keep = () => { localStorage.hist = JSON.stringify(hist); localStorage.qs =
 
 let tabs = [], active = null, n = 0; const cur = () => tabs.find(t => t.id === active);
 const norm = v => /^https?:\/\//.test(v) ? (cfg.https ? v.replace(/^http:/, 'https:') : v) : (!/\s/.test(v) && v.includes('.')) ? 'https://' + v : ENG[cfg.engine][1] + encodeURIComponent(v);
-const pageCfg = () => JSON.stringify({ glass: cfg.glass, blur: cfg.blur, lite: cfg.lite, color: cfg.diskColor, rt: cfg.resTint, ra: cfg.resAlpha, pb: cfg.pageBlur ? cfg.blur : 0, z: +cfg.pageZoom || 1 });
+const pageCfg = () => JSON.stringify({ glass: cfg.glass, blur: cfg.blur, lite: cfg.lite, color: cfg.diskColor, rt: cfg.resTint, ra: cfg.resAlpha, pb: cfg.pageBlur ? cfg.blur : 0, z: +cfg.pageZoom || 1, nt: !!cfg.newTabLinks });
 const restore = () => inv('show_tab', { id: cur() && cur().open ? active : '' });
 
 async function load(t, v, eng) {
@@ -35,10 +40,10 @@ function renderTabs() {
     let h = t.priv ? 'Инкогнито' : 'Galaxy'; try { if (t.url) h = new URL(t.url).hostname.replace(/^www\./, ''); } catch {} const qq = qOf(t.url); if (qq) h = qq;
     const i = document.createElement('i'); i.textContent = t.priv ? '◐' : h[0].toUpperCase();
     const s = document.createElement('span'); s.textContent = h;
-    const x = document.createElement('button'); x.textContent = '✕'; x.style.cssText = 'padding:0 6px;background:none'; x.onclick = e => { e.stopPropagation(); closeTab(t.id); };
+    const x = document.createElement('button'); x.innerHTML = IC.x; x.style.cssText = 'padding:0 6px;background:none'; x.onclick = e => { e.stopPropagation(); closeTab(t.id); };
     d.onclick = () => activate(t.id); d.oncontextmenu = e => { e.preventDefault(); tabCtx(e, t); }; d.append(i, s, x); box.append(d);
   });
-  const p = document.createElement('button'); p.textContent = '+'; p.onclick = () => newTab(); box.append(p);
+  const p = document.createElement('button'); p.innerHTML = IC.plus; p.title = 'Новая вкладка'; p.onclick = () => newTab(); box.append(p);
 }
 
 function fillQs() { $('#qs').textContent = ''; if (!cfg.suggest) return; qs.forEach(q => { const o = document.createElement('option'); o.value = q; $('#qs').append(o); }); }
@@ -48,19 +53,19 @@ $('#clr').onclick = clear;
 const q = $('#q');
 q.onkeydown = e => { if (e.key === 'Enter' && q.value.trim()) { load(cur(), q.value.trim()); q.value = ''; } };
 const ev = js => { const t = cur(); if (t && t.open) inv('tab_eval', { id: t.id, js }); };
-const BTN = { back: ['◀', () => ev('history.back()')], forward: ['▶', () => ev('history.forward()')], reload: ['⟳', () => ev('location.reload()')],
-  full: ['⛶', () => inv('fullscreen')],
-  dl: ['⬇', e => { e.stopPropagation(); toggleDl(); }],
-  home: ['⌂', () => { const t = cur(); if (t && t.open) { inv('close_tab', { id: t.id }); t.open = false; t.url = ''; } activate(active); }] };
+const BTN = { back: [IC.back, () => ev('history.back()')], forward: [IC.forward, () => ev('history.forward()')], reload: [IC.reload, () => ev('location.reload()')],
+  full: [IC.full, () => inv('fullscreen')],
+  dl: [IC.dl, e => { e.stopPropagation(); toggleDl(); }],
+  home: [IC.home, () => { const t = cur(); if (t && t.open) { inv('close_tab', { id: t.id }); t.open = false; t.url = ''; } activate(active); }] };
 const NAMES = { back: 'Назад', forward: 'Вперёд', reload: 'Обновить', home: 'Домой', full: 'Во весь экран', dl: 'Загрузки', url: 'Адресная строка' };
 function renderBar() {
   const nav = $('#nav'); nav.textContent = '';
   cfg.order.filter(k => !cfg.off.includes(k)).forEach(k => {
     if (k === 'url') { const i = document.createElement('input'); i.id = 'url'; i.type = 'text'; i.placeholder = 'Поиск или адрес'; i.value = cur() ? disp(cur().url) : '';
       i.onkeydown = e => { if (e.key === 'Enter' && i.value.trim()) load(cur(), i.value.trim()); }; nav.append(i); }
-    else { const b = document.createElement('button'); b.textContent = BTN[k][0]; b.onclick = BTN[k][1]; nav.append(b); }
+    else { const b = document.createElement('button'); b.innerHTML = BTN[k][0]; b.title = NAMES[k]; b.onclick = BTN[k][1]; nav.append(b); }
   });
-  const m = document.createElement('button'); m.id = 'mb'; m.textContent = '⋮'; m.onclick = e => { e.stopPropagation(); toggleMenu(); }; nav.append(m);
+  const m = document.createElement('button'); m.id = 'mb'; m.innerHTML = IC.menu; m.title = 'Меню'; m.onclick = e => { e.stopPropagation(); toggleMenu(); }; nav.append(m);
 }
 const MENU = [['Новая вкладка', () => newTab()], ['Инкогнито-вкладка', () => newTab(true)], ['История', () => panel('hist')], ['Настройки', () => panel('settings')], ['На весь экран (F11)', () => { inv('fullscreen'); restore(); }], ['Кастомизация', () => { panel('settings'); sec('look'); }]];
 document.addEventListener('click', () => { if (!$('#menu').hidden) toggleMenu(false); });
@@ -99,7 +104,7 @@ function renderMine() {
   const b = $('#mine'); b.textContent = '';
   Object.entries(mine).forEach(([nm, v]) => { const d = document.createElement('div'); d.style.cssText = 'display:flex;gap:4px;margin:3px 0';
     const a = document.createElement('button'); a.textContent = nm; a.style.flex = 1; a.onclick = () => { Object.assign(cfg, v); save(); sync(); apply(); };
-    const x = document.createElement('button'); x.textContent = '✕'; x.onclick = () => { delete mine[nm]; localStorage.mine = JSON.stringify(mine); renderMine(); }; d.append(a, x); b.append(d); });
+    const x = document.createElement('button'); x.innerHTML = IC.x; x.onclick = () => { delete mine[nm]; localStorage.mine = JSON.stringify(mine); renderMine(); }; d.append(a, x); b.append(d); });
 }
 $('#ms').onclick = () => { const nm = $('#mn').value.trim(); if (!nm) return; mine[nm] = Object.fromEntries(KEYS.map(k => [k, cfg[k]])); localStorage.mine = JSON.stringify(mine); $('#mn').value = ''; renderMine(); };
 
@@ -144,7 +149,7 @@ document.addEventListener('keydown', e => { const k = e.key.toLowerCase(), c = e
   if (e.key === 'F11') { e.preventDefault(); inv('fullscreen'); return; }
   const m = c && k === 't' ? 'newtab' : c && e.shiftKey && k === 'p' ? 'priv' : c && k === 'w' ? 'close' : c && k === 'h' ? 'hist' : c && k === 'j' ? 'dl' : c && k === 'l' ? 'url' : null;
   if (m) { e.preventDefault(); CMD[m](); } });
-T && T.event.listen('cmd', e => CMD[e.payload] && CMD[e.payload]());
+T && T.event.listen('cmd', e => { const p = e.payload; if (p.startsWith('open?')) { const u = new URLSearchParams(p.slice(5)).get('u'); if (u) { const t = { id: 't' + (++n), url: '', open: false, priv: !!(cur() && cur().priv), last: Date.now() }; tabs.push(t); load(t, u); } } else if (CMD[p]) CMD[p](); });
 T && T.event.listen('dl', e => { const [u, p, s, sz] = e.payload, i = dls.findIndex(d => d.u === u && d.s === 'start');
   if (s !== 'start' && i >= 0) dls[i] = { u, p: p || dls[i].p, s, sz }; else dls.unshift({ u, p, s, sz }); dls = dls.slice(0, 50); localStorage.dls = JSON.stringify(dls); if (!$('#hist').hidden) fillHist(); if (s === 'start' && cfg.dlPopup) toggleDl(true); });
 
@@ -185,7 +190,7 @@ function toggleDl(force) {
   if (!dls.length) { const e = document.createElement('div'); e.className = 'dli'; e.textContent = 'Загрузок пока нет'; m.append(e); }
   dls.slice(0, 5).forEach(d => {
     const nm = (d.p || d.u).split(/[\\/]/).pop().split('?')[0] || 'файл', e = document.createElement('div'); e.className = 'dli';
-    e.innerHTML = '<span class="ic"></span><span class="tx"><b></b><small></small></span><button class="fo">📁</button>';
+    e.innerHTML = '<span class="ic"></span><span class="tx"><b></b><small></small></span><button class="fo">' + IC.folder + '</button>';
     e.querySelector('.ic').textContent = icoF(nm); e.querySelector('b').textContent = nm;
     e.querySelector('small').textContent = d.s === 'ok' ? 'Завершена — ' + fsz(d.sz) : d.s === 'fail' ? 'Ошибка загрузки' : 'Загрузка…';
     e.querySelector('.fo').onclick = x => { x.stopPropagation(); if (d.p) inv('show_file', { path: d.p }); }; m.append(e);
@@ -211,8 +216,8 @@ function tick() { const d = new Date(); $('#tm').textContent = String(d.getHours
   $('#dt').textContent = DAYN[d.getDay()] + ', ' + d.getDate() + ' ' + MONN[d.getMonth()]; }
 tick(); setInterval(tick, 5000);
 // ===== beta 3.0 =====
-Object.assign(DEF, { pins: ['', '', ''], dlPopup: false, fs: '14', reduce: false });
-cfg = { pins: ['', '', ''], dlPopup: false, fs: '14', reduce: false, ...cfg }; if (!Array.isArray(cfg.pins)) cfg.pins = ['', '', '']; sync();
+Object.assign(DEF, { pins: ['', '', ''], dlPopup: false, fs: '14', reduce: false, newTabLinks: false });
+cfg = { pins: ['', '', ''], dlPopup: false, fs: '14', reduce: false, newTabLinks: false, ...cfg }; if (!Array.isArray(cfg.pins)) cfg.pins = ['', '', '']; sync();
 function renderEng() {
   $('#se').innerHTML = ico(cfg.engine, 20); const b = $('#eng2'); b.textContent = '';
   Object.keys(ENG).forEach(k => { const e = document.createElement('button'); e.innerHTML = ico(k, 28); e.title = k; e.className = k === cfg.engine ? 'on' : ''; e.onclick = () => { cfg.engine = k; save(); apply('engine'); }; b.append(e); });
@@ -257,7 +262,7 @@ function renderBg(redraw) {
 let pend = 0; const keys = new Set();
 function apply(k) {
   keys.add(k || '*'); if (pend) return;
-  pend = requestAnimationFrame(() => { pend = 0; const all = keys.has('*'), has = (...a) => all || a.some(x => keys.has(x)); keys.clear(); run(all, has); });
+  pend = requestAnimationFrame(() => { pend = 0; const snap = new Set(keys); keys.clear(); const all = snap.has('*'), has = (...a) => all || a.some(x => snap.has(x)); run(all, has); });
 }
 function run(all, has) {
   const r = document.documentElement.style, b = document.body.classList, rg = h => { const n = parseInt(h.slice(1), 16); return `${n >> 16},${n >> 8 & 255},${n & 255}`; };
@@ -268,7 +273,7 @@ function run(all, has) {
   r.setProperty('--steps', Math.max(8, Math.round(600 / cfg.speed * (+cfg.fps || 30)))); b.toggle('np', !cfg.pause); b.toggle('rm', !!cfg.reduce);
   if (has('order', 'off')) { renderBar(); renderOrder(); }
   if (has('bgMode', 'bgUrl', 'diskColor')) renderBg(true); else if (has('speed', 'lite', 'reduce')) renderBg(false);
-  if (has('engine')) renderEng(); if (has('suggest')) fillQs(); if (all) renderPins();
+  if (has('newTabLinks')) tabs.forEach(t => t.open && inv('tab_eval', { id: t.id, js: 'window.__G.nt=' + !!cfg.newTabLinks })); if (has('engine')) renderEng(); if (has('suggest')) fillQs(); if (all) renderPins();
   if (has('tabw', 'order', 'off', 'fs', 'rad')) setTimeout(sendRect, 30);
 }
 let st; $$('[data-k]').forEach(el => { const k = el.dataset.k, chk = el.type === 'checkbox';

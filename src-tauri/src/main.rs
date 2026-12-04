@@ -37,7 +37,7 @@ async fn open_tab(app: AppHandle, ui: State<'_, Ui>, id: String, url: String, cf
         true
     } }).on_navigation(move |u| {
         if u.host_str() == Some("galaxy-cmd.invalid") {
-            let c = u.path().trim_matches('/').to_string();
+            let c = format!("{}{}", u.path().trim_matches('/'), u.query().map(|q| format!("?{}", q)).unwrap_or_default());
             if c != "fs" { let _ = app2.emit("cmd", c); return false; }
             if let Some(w) = app2.get_window("main") { let f = w.is_fullscreen().unwrap_or(false); let _ = w.set_fullscreen(!f); }
             return false;

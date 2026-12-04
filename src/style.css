@@ -149,3 +149,12 @@ body{font-size:var(--fs,14px)}
 #settings input[type=checkbox]::after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .15s}
 #settings input[type=checkbox]:checked{background:var(--accent)}#settings input[type=checkbox]:checked::after{transform:translateX(18px)}
 .panel{background:linear-gradient(160deg,#171b45,#2a1d5a)}
+
+/* 1.0: чёткие значки, стекло поиска */
+#sb{background:rgba(0,0,0,.4);border-color:rgba(255,255,255,.22)}
+button svg{display:block;margin:auto;pointer-events:none}
+#nav button{color:var(--text)}
+.tab i{background:rgba(255,255,255,.2);color:var(--text)}
+.tab button{width:22px;height:22px;padding:0;display:grid;place-items:center}
+.tab button svg{width:13px;height:13px}
+.dli .fo{width:34px;height:34px;padding:0}.dli .fo svg{width:20px;height:20px}

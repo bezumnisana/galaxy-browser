@@ -7,7 +7,7 @@
 </defs></svg>
 <div id="bg"><canvas id="sky"></canvas>
   <div class="dw back"><canvas class="disk"></canvas></div><canvas id="core"></canvas><div class="dw front"><canvas class="disk"></canvas></div>
-  <div id="home"><div id="hc"><div id="clk"><div id="tm"></div><div id="dt"></div></div><div id="sb" class="glass"><span id="se"></span><input id="q" list="qs" placeholder="поиск" autocomplete="off"><datalist id="qs"></datalist></div><div id="pins"></div></div><div id="ver">galaxy beta 3.0</div></div></div>
+  <div id="home"><div id="hc"><div id="clk"><div id="tm"></div><div id="dt"></div></div><div id="sb" class="glass"><span id="se"></span><input id="q" list="qs" placeholder="поиск" autocomplete="off"><datalist id="qs"></datalist></div><div id="pins"></div></div><div id="ver">galaxy 1.0</div></div></div>
 
 <div id="bar" class="glass"><div id="tabs"></div><div id="nav"></div><div id="menu" class="glass" hidden></div><div id="dlp" class="glass" hidden></div></div>
 <main id="content">
@@ -61,6 +61,7 @@
       <section data-sec="tabs" hidden><h3>Панель и вкладки</h3>
         <h4>Кнопки панели</h4><div id="order"></div>
         <h4>Вкладки</h4>
+        <label>Открывать ссылки в новой вкладке <input type="checkbox" data-k="newTabLinks"></label>
         <label>Ширина вкладок <input type="range" min="90" max="300" data-k="tabw"></label>
         <label>Усыплять неактивные вкладки <select data-k="sleep"><option value="0">никогда</option><option value="3">через 3 мин</option><option value="10">через 10 мин</option><option value="30">через 30 мин</option></select></label></section>
       <section data-sec="dl" hidden><h3>Загрузки</h3>
@@ -79,7 +80,7 @@
         <label>Тема <span><button id="exp">Экспорт</button> <button id="imp">Импорт</button></span></label>
         <textarea id="io" rows="3" placeholder="JSON темы"></textarea>
         <label>Сбросить все настройки <button id="reset">Сброс</button></label></section>
-      <section data-sec="about" hidden><h3>О Galaxy</h3><p>Galaxy beta 3.0 — лёгкий стеклянный браузер на Tauri и WebView2.</p>
+      <section data-sec="about" hidden><h3>О Galaxy</h3><p>Galaxy 1.0 — лёгкий стеклянный браузер на Tauri и WebView2.</p>
         <p>Клавиши: F11 — во весь экран, Ctrl+T — новая вкладка, Ctrl+W — закрыть, Ctrl+Shift+P — приватная, Ctrl+H — журнал, Ctrl+J — загрузки, Ctrl+L — адресная строка.</p></section>
     </div></div>
 </main>
