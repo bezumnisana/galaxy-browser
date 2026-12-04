@@ -16,5 +16,9 @@ const GX = (() => {
       d = document.createElement('canvas'), o = document.createElement('canvas'); disk(d, 600, col); core(o, 420, col);
     const half = top => { x.save(); x.translate(cx, cy); x.rotate(-.17); x.scale(1, .31); x.beginPath(); x.rect(-m / 2, top ? -m / 2 : 0, m, m / 2); x.clip(); x.drawImage(d, -m / 2, -m / 2, m, m); x.restore(); };
     half(true); x.drawImage(o, cx - m * .16, cy - m * .16, m * .32, m * .32); half(false); };
-  return { sky, disk, core, all };
+  const glints = c => { const x = c.getContext('2d'), W = c.width, H = c.height;
+    for (let i = 0; i < 16; i++) { const px = R() * W, py = R() * H, r = 6 + R() * 16, a = .35 + R() * .5, g = x.createRadialGradient(px, py, 0, px, py, r);
+      g.addColorStop(0, `rgba(255,255,255,${a})`); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.beginPath(); x.arc(px, py, r, 0, 6.283); x.fill();
+      x.strokeStyle = `rgba(255,255,255,${a * .8})`; x.lineWidth = 1; x.beginPath(); x.moveTo(px - r * 1.6, py); x.lineTo(px + r * 1.6, py); x.moveTo(px, py - r * 1.6); x.lineTo(px, py + r * 1.6); x.stroke(); } };
+  return { sky, disk, core, all, glints };
 })();

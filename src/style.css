@@ -158,3 +158,23 @@ button svg{display:block;margin:auto;pointer-events:none}
 .tab button{width:22px;height:22px;padding:0;display:grid;place-items:center}
 .tab button svg{width:13px;height:13px}
 .dli .fo{width:34px;height:34px;padding:0}.dli .fo svg{width:20px;height:20px}
+
+/* 1.1: темы фона */
+#neb,#aur,#solar{display:none;position:absolute;inset:0;pointer-events:none}
+#bg:not([data-mode=gx]) .dw,#bg:not([data-mode=gx]) #core{display:none}
+#bg[data-mode=black] #sky,#bg[data-mode=image] #sky{display:none}
+#bg[data-mode=nebula] #neb,#bg[data-mode=aurora] #aur,#bg[data-mode=solar] #solar{display:block}
+#neb{background:radial-gradient(60% 50% at 30% 35%,rgba(120,70,255,.35),transparent 70%),radial-gradient(50% 45% at 72% 62%,rgba(255,80,170,.28),transparent 72%),radial-gradient(45% 40% at 55% 20%,rgba(60,140,255,.25),transparent 70%)}
+.au{position:absolute;width:70vmax;height:70vmax;border-radius:50%;opacity:.55;will-change:transform;animation:drift2 var(--dur) ease-in-out infinite alternate}
+.a1{left:-15%;top:-25%;background:radial-gradient(circle,rgba(47,224,192,.7),transparent 62%)}
+.a2{right:-20%;top:10%;background:radial-gradient(circle,rgba(123,92,255,.7),transparent 62%);animation-direction:alternate-reverse}
+.a3{left:20%;bottom:-40%;background:radial-gradient(circle,rgba(58,141,255,.6),transparent 62%)}
+@keyframes drift2{to{transform:translate3d(14vw,-8vh,0) scale(1.15)}}
+.sun{position:absolute;left:50%;top:50%;width:9vmin;height:9vmin;margin:-4.5vmin 0 0 -4.5vmin;border-radius:50%;background:radial-gradient(circle,#fff7d6,#ffd34d 50%,#ff9a1f);box-shadow:0 0 24px rgba(255,170,60,.45)}
+.o{position:absolute;left:50%;top:50%;width:calc(var(--r)*2vmin);height:calc(var(--r)*2vmin);margin:calc(var(--r)*-1vmin) 0 0 calc(var(--r)*-1vmin);border:1px solid rgba(255,255,255,.1);border-radius:50%;will-change:transform;animation:orbit var(--d) linear infinite}
+.o u{position:absolute;left:50%;top:0;width:var(--s);height:var(--s);margin:calc(var(--s)/-2) 0 0 calc(var(--s)/-2);border-radius:50%;background:var(--c);box-shadow:0 0 6px var(--c)}
+@keyframes orbit{to{transform:rotate(360deg)}}
+.still .o,.still .au,.busy .o,.busy .au,.hid .o,.hid .au{animation-play-state:paused}
+.np.busy .o,.np.busy .au,body.peek .o,body.peek .au{animation-play-state:running}
+body.still.peek .o,body.still.peek .au{animation-play-state:paused}
+.lite .o,.lite .au,.rm .o,.rm .au{animation:none}

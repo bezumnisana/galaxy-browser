@@ -10,14 +10,14 @@ const IC = { back: sv('<path d="M19 12H5M12 5l-7 7 7 7"/>'), forward: sv('<path 
 const PRE = { white: { accent: '#cfd6ff', diskColor: '#ffffff', tint: '#000000', text: '#eef0fa', glass: .45 }, glass: { accent: '#ffffff', diskColor: '#ffffff', tint: '#ffffff', text: '#ffffff', glass: .12 },
   neon: { accent: '#ff4fd8', diskColor: '#ff7ae6', tint: '#14001a', text: '#ffe6fb', glass: .5 }, ice: { accent: '#5ec8ff', diskColor: '#9fe3ff', tint: '#00121a', text: '#e6f7ff', glass: .5 }, gold: { accent: '#ffb347', diskColor: '#ffd9a0', tint: '#1a1000', text: '#fff3e0', glass: .5 } };
 const DEF = { engine: 'google', bgMode: 'anim', bgUrl: '', diskColor: '#ffffff', speed: 30, glass: .45, blur: 14, accent: '#cfd6ff', tint: '#000000', text: '#eef0fa', rad: 14, tabw: 200, lite: false, saveHist: true, suggest: true,
-  order: ['back', 'forward', 'reload', 'home', 'full', 'url', 'dl'], off: [] };
+  order: ['back', 'forward', 'reload', 'home', 'full', 'url', 'tr', 'dl'], off: [] };
 let cfg = { ...DEF, ...J('cfg', {}) }, hist = J('hist', []), qs = J('qs', []);
 const save = () => { try { localStorage.cfg = JSON.stringify(cfg); } catch { alert('Файл слишком большой'); } };
 const keep = () => { localStorage.hist = JSON.stringify(hist); localStorage.qs = JSON.stringify(qs); };
 
 let tabs = [], active = null, n = 0; const cur = () => tabs.find(t => t.id === active);
 const norm = v => /^https?:\/\//.test(v) ? (cfg.https ? v.replace(/^http:/, 'https:') : v) : (!/\s/.test(v) && v.includes('.')) ? 'https://' + v : ENG[cfg.engine][1] + encodeURIComponent(v);
-const pageCfg = () => JSON.stringify({ glass: cfg.glass, blur: cfg.blur, lite: cfg.lite, color: cfg.diskColor, rt: cfg.resTint, ra: cfg.resAlpha, pb: cfg.pageBlur ? cfg.blur : 0, z: +cfg.pageZoom || 1, nt: !!cfg.newTabLinks });
+const pageCfg = () => JSON.stringify({ glass: cfg.glass, blur: cfg.blur, lite: cfg.lite, color: cfg.diskColor, rt: cfg.resTint, ra: cfg.resAlpha, pb: cfg.pageBlur ? cfg.blur : 0, z: +cfg.pageZoom || 1, nt: !!cfg.newTabLinks, ab: cfg.adblock !== false, bm: cfg.bgMode, dm: cfg.darkSites !== false });
 const restore = () => inv('show_tab', { id: cur() && cur().open ? active : '' });
 
 async function load(t, v, eng) {
@@ -72,7 +72,7 @@ document.addEventListener('click', () => { if (!$('#menu').hidden) toggleMenu(fa
 $$('[data-x]').forEach(b => b.onclick = () => panel(null)); $$('[data-s]').forEach(b => b.onclick = () => sec(b.dataset.s));
 $$('[data-p]').forEach(b => b.onclick = () => { Object.assign(cfg, PRE[b.dataset.p]); save(); sync(); apply(); });
 
-let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => cfg.bgMode !== 'image' && GX.sky($('#sky'), innerWidth, innerHeight), 250); });
+let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => renderBg(true), 250); });
 document.addEventListener('visibilitychange', () => document.body.classList.toggle('hid', document.hidden));
 
 function sendRect() { const b = $('#content').getBoundingClientRect(); inv('set_rect', { x: b.left, y: b.top, w: b.width, h: b.height }); }
@@ -110,7 +110,7 @@ $('#ms').onclick = () => { const nm = $('#mn').value.trim(); if (!nm) return; mi
 
 T && T.event.listen('nav', e => {
   const [id, u] = e.payload, t = tabs.find(x => x.id === id);
-  if (t) { t.url = u; addHist(t, u); if (id === active) { const i = $('#url'); if (i) i.value = disp(u); } renderTabs(); }
+  if (t) { t.url = u; if (t.orig && !/translate\.(goog|google)/.test(u)) t.orig = ''; addHist(t, u); if (id === active) { const i = $('#url'); if (i) i.value = disp(u); } renderTabs(); }
 });
 
 // ===== v0.5 =====
@@ -216,8 +216,23 @@ function tick() { const d = new Date(); $('#tm').textContent = String(d.getHours
   $('#dt').textContent = DAYN[d.getDay()] + ', ' + d.getDate() + ' ' + MONN[d.getMonth()]; }
 tick(); setInterval(tick, 5000);
 // ===== beta 3.0 =====
-Object.assign(DEF, { pins: ['', '', ''], dlPopup: false, fs: '14', reduce: false, newTabLinks: false });
-cfg = { pins: ['', '', ''], dlPopup: false, fs: '14', reduce: false, newTabLinks: false, ...cfg }; if (!Array.isArray(cfg.pins)) cfg.pins = ['', '', '']; sync();
+Object.assign(PRE, {
+  black: { bgMode: 'black', accent: '#cfd6ff', diskColor: '#ffffff', tint: '#000000', text: '#eef0fa', glass: .5 },
+  stars: { bgMode: 'stars', accent: '#cfd6ff', diskColor: '#ffffff', tint: '#000000', text: '#eef0fa', glass: .45 },
+  solar: { bgMode: 'solar', accent: '#ffb347', diskColor: '#ffd9a0', tint: '#0a0600', text: '#fff3e0', glass: .5 },
+  nebula: { bgMode: 'nebula', accent: '#c78bff', diskColor: '#e0b8ff', tint: '#0c0618', text: '#f5ecff', glass: .5 },
+  aurora: { bgMode: 'aurora', accent: '#5ff0d0', diskColor: '#9ff5e0', tint: '#00100e', text: '#e6fff9', glass: .5 } });
+PRE.white.bgMode = 'anim';
+Object.assign(DEF, { pins: ['', '', ''], dlPopup: false, fs: '14', reduce: false, newTabLinks: false, adblock: true, darkSites: true, trLang: 'ru' });
+cfg = { pins: ['', '', ''], dlPopup: false, fs: '14', reduce: false, newTabLinks: false, adblock: true, darkSites: true, trLang: 'ru', ...cfg }; if (!Array.isArray(cfg.pins)) cfg.pins = ['', '', '']; sync();
+if (!cfg.order.includes('tr')) { const i = cfg.order.indexOf('dl'); cfg.order.splice(i < 0 ? cfg.order.length : i, 0, 'tr'); }
+IC.tr = sv('<path d="M3 5h9M7.5 3v2M5 5c.5 3.5 3 6 6 7.5M10.5 5c-.5 3.5-3.5 6.5-7 8M12.5 20l4-9 4 9M14 17h5"/>');
+function translatePage() {
+  const t = cur(); if (!t || !t.open) return;
+  if (t.orig) { const o = t.orig; t.orig = ''; load(t, o); return; }
+  t.orig = t.url; load(t, 'https://translate.google.com/translate?sl=auto&tl=' + (cfg.trLang || 'ru') + '&u=' + encodeURIComponent(t.url));
+}
+BTN.tr = [IC.tr, () => translatePage()]; NAMES.tr = 'Перевести страницу (Google)';
 function renderEng() {
   $('#se').innerHTML = ico(cfg.engine, 20); const b = $('#eng2'); b.textContent = '';
   Object.keys(ENG).forEach(k => { const e = document.createElement('button'); e.innerHTML = ico(k, 28); e.title = k; e.className = k === cfg.engine ? 'on' : ''; e.onclick = () => { cfg.engine = k; save(); apply('engine'); }; b.append(e); });
@@ -251,13 +266,13 @@ let curSec = 'start';
 function sec(s) { curSec = s; $$('[data-sec]').forEach(e => e.hidden = e.dataset.sec !== s); $$('[data-s]').forEach(b => b.classList.toggle('on', b.dataset.s === s)); $('#ss').value = ''; $('#sc').scrollTop = 0; }
 $('#ss').oninput = () => { const v = $('#ss').value.trim().toLowerCase(); if (!v) { sec(curSec); return; } $$('[data-sec]').forEach(e => e.hidden = !e.textContent.toLowerCase().includes(v)); };
 function renderBg(redraw) {
-  const b = $('#bg'), img = cfg.bgMode === 'image' && cfg.bgUrl;
+  const b = $('#bg'), m = cfg.bgMode, img = m === 'image' && cfg.bgUrl, mode = img ? 'image' : (m === 'anim' || m === 'static') ? 'gx' : m === 'image' ? 'black' : m;
   document.documentElement.style.setProperty('--dur', (600 / cfg.speed).toFixed(1) + 's');
-  document.body.classList.toggle('still', cfg.bgMode === 'static' || cfg.reduce); document.body.classList.toggle('lite', cfg.lite);
+  document.body.classList.toggle('still', m === 'static' || cfg.reduce); document.body.classList.toggle('lite', cfg.lite);
   if (!redraw) return;
-  b.dataset.mode = img ? 'image' : 'gx'; b.style.backgroundImage = img ? `url("${cfg.bgUrl}")` : ''; if (img) return;
-  const dk = $$('.disk'); GX.sky($('#sky'), innerWidth, innerHeight); GX.disk(dk[0], 700, cfg.diskColor);
-  dk[1].width = dk[1].height = 700; dk[1].getContext('2d').drawImage(dk[0], 0, 0); GX.core($('#core'), 500, cfg.diskColor);
+  b.dataset.mode = mode; b.style.backgroundImage = img ? `url("${cfg.bgUrl}")` : '';
+  if (mode === 'gx') { const dk = $$('.disk'); GX.sky($('#sky'), innerWidth, innerHeight); GX.disk(dk[0], 700, cfg.diskColor); dk[1].width = dk[1].height = 700; dk[1].getContext('2d').drawImage(dk[0], 0, 0); GX.core($('#core'), 500, cfg.diskColor); }
+  else if (['stars', 'nebula', 'aurora', 'solar'].includes(mode)) { GX.sky($('#sky'), innerWidth, innerHeight); if (mode === 'stars') GX.glints($('#sky')); }
 }
 let pend = 0; const keys = new Set();
 function apply(k) {
@@ -280,5 +295,6 @@ let st; $$('[data-k]').forEach(el => { const k = el.dataset.k, chk = el.type ===
   el.onchange = el.oninput = () => { cfg[k] = chk ? el.checked : el.type === 'range' ? +el.value : el.value; clearTimeout(st); st = setTimeout(save, 250); apply(k); }; });
 renderMine(); apply();
 (async () => { const s = cfg.startup === 'restore' ? J('sess', []) : [];
+  const su = await inv('startup_url'); if (su) s.push(su);
   if (!s.length) { newTab(); return; }
   for (const u of s) { const t = { id: 't' + (++n), url: '', open: false, priv: false, last: Date.now() }; tabs.push(t); await load(t, u); } })();

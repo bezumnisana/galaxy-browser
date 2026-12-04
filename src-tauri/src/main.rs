@@ -83,10 +83,15 @@ async fn show_file(path: String) {
     { let _ = path; }
 }
 
+#[tauri::command]
+async fn startup_url() -> Option<String> {
+    std::env::args().skip(1).find(|a| a.starts_with("http://") || a.starts_with("https://"))
+}
+
 fn main() {
     tauri::Builder::default()
         .manage(Ui(Mutex::new([0.0, 80.0, 1200.0, 720.0])))
-        .invoke_handler(tauri::generate_handler![set_rect, open_tab, show_tab, close_tab, tab_eval, fullscreen, show_file])
+        .invoke_handler(tauri::generate_handler![set_rect, open_tab, show_tab, close_tab, tab_eval, fullscreen, show_file, startup_url])
         .run(tauri::generate_context!())
         .expect("error while running app");
 }
