@@ -67,7 +67,6 @@ function renderBar() {
   });
   const m = document.createElement('button'); m.id = 'mb'; m.innerHTML = IC.menu; m.title = 'Меню'; m.onclick = e => { e.stopPropagation(); toggleMenu(); }; nav.append(m);
 }
-const MENU = [['Новая вкладка', () => newTab()], ['Инкогнито-вкладка', () => newTab(true)], ['История', () => panel('hist')], ['Настройки', () => panel('settings')], ['На весь экран (F11)', () => { inv('fullscreen'); restore(); }], ['Кастомизация', () => { panel('settings'); sec('look'); }]];
 document.addEventListener('click', () => { if (!$('#menu').hidden) toggleMenu(false); });
 $$('[data-x]').forEach(b => b.onclick = () => panel(null)); $$('[data-s]').forEach(b => b.onclick = () => sec(b.dataset.s));
 $$('[data-p]').forEach(b => b.onclick = () => { Object.assign(cfg, PRE[b.dataset.p]); save(); sync(); apply(); });
@@ -113,7 +112,6 @@ T && T.event.listen('nav', e => {
   if (t) { t.url = u; if (t.orig && !/translate\.(goog|google)/.test(u)) t.orig = ''; addHist(t, u); if (id === active) { const i = $('#url'); if (i) i.value = disp(u); } renderTabs(); }
 });
 
-// ===== v0.5 =====
 const D2 = { font: 'Segoe UI', fontCustom: '', fps: 30, pause: true, pageBlur: false, resTint: '#000000', resAlpha: .55, clearExit: false, titleFont: 'Comic Sans MS' };
 Object.assign(DEF, D2); cfg = { ...D2, ...cfg }; if (!cfg.order.includes('full')) cfg.order.splice(4, 0, 'full'); sync();
 let dls = J('dls', []), zoom = 1, kind = 'hist';
@@ -153,7 +151,6 @@ T && T.event.listen('cmd', e => { const p = e.payload; if (p.startsWith('open?')
 T && T.event.listen('dl', e => { const [u, p, s, sz] = e.payload, i = dls.findIndex(d => d.u === u && d.s === 'start');
   if (s !== 'start' && i >= 0) dls[i] = { u, p: p || dls[i].p, s, sz }; else dls.unshift({ u, p, s, sz }); dls = dls.slice(0, 50); localStorage.dls = JSON.stringify(dls); if (!$('#hist').hidden) fillHist(); if (s === 'start' && cfg.dlPopup) toggleDl(true); });
 
-// ===== v0.7 =====
 const D3 = { startup: 'home', pageZoom: '1', sleep: '0', newTab: 'galaxy', homeUrl: '', https: true };
 Object.assign(DEF, D3); cfg = { ...D3, ...cfg }; hist = hist.filter(h => h.q); sync();
 function addHist() {}
@@ -178,7 +175,6 @@ async function activate(id) {
 setInterval(() => { const m = +cfg.sleep; if (!m) return; tabs.forEach(t => { if (t.open && t.id !== active && Date.now() - (t.last || 0) > m * 60000) { inv('close_tab', { id: t.id }); t.open = false; t.sleep = true; } }); }, 30000);
 const saveSess = () => { localStorage.sess = JSON.stringify(tabs.filter(t => !t.priv && t.url).map(t => t.url)); };
 setInterval(saveSess, 15000); addEventListener('beforeunload', saveSess);
-// ===== v0.8 =====
 if (cfg.titleFont === 'Bahnschrift') cfg.titleFont = 'Comic Sans MS'; if (!cfg.order.includes('dl')) cfg.order.push('dl'); sync();
 function qOf(u) { try { const x = new URL(u); if (/(^|\.)(google\.[a-z.]+|yandex\.[a-z.]+|ya\.ru|duckduckgo\.com)$/.test(x.hostname)) return x.searchParams.get('q') || x.searchParams.get('text') || ''; } catch {} return ''; }
 function disp(u) { return qOf(u) || u; }
@@ -199,7 +195,6 @@ function toggleDl(force) {
   inv('show_tab', { id: '' });
 }
 document.addEventListener('click', () => { if (!$('#dlp').hidden) toggleDl(false); });
-// ===== v0.9 =====
 function panel(name, silent) {
   const op = !!(cur() && cur().open);
   $('#menu').hidden = true; $('#dlp').hidden = true; $('#hist').hidden = name !== 'hist'; $('#settings').hidden = name !== 'settings'; if (name === 'hist') fillHist();
@@ -209,13 +204,11 @@ function panel(name, silent) {
 }
 const pk = e => { if (e.target.matches && e.target.matches('input[type=range],input[type=color]')) document.body.classList.toggle('peek', e.type === 'focusin'); };
 $('#settings').addEventListener('focusin', pk); $('#settings').addEventListener('focusout', pk);
-// ===== beta 2.7: часы =====
 const DAYN = ['воскресенье', 'понедельник', 'вторник', 'среда', 'четверг', 'пятница', 'суббота'];
 const MONN = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
 function tick() { const d = new Date(); $('#tm').textContent = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
   $('#dt').textContent = DAYN[d.getDay()] + ', ' + d.getDate() + ' ' + MONN[d.getMonth()]; }
 tick(); setInterval(tick, 5000);
-// ===== beta 3.0 =====
 Object.assign(PRE, {
   black: { bgMode: 'black', accent: '#cfd6ff', diskColor: '#ffffff', tint: '#000000', text: '#eef0fa', glass: .5 },
   stars: { bgMode: 'stars', accent: '#cfd6ff', diskColor: '#ffffff', tint: '#000000', text: '#eef0fa', glass: .45 },
